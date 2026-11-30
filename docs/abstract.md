@@ -8,7 +8,7 @@ Today's answer in that world is **RAUPE** (German for *caterpillar*): a fleet of
 
 We tested the idea on Berlin's real streets, keeping the street plan exactly as OpenStreetMap records it (6,315 km). A gravity-model weekday of 2.8 million module trips, built from 3.88 million residents in 25,000 census blocks, 143 official neighbourhoods and 47,000 points of interest, shows that:
 
-- **56 %** of trips ride in a caterpillar (26 % of all kilometres),
+- **56 %** of trips include a stretch inside a caterpillar, the rest are short hops that stay a single module door to door (caterpillars carry 26 % of all kilometres),
 - the whole city runs on roughly **104,500 modules** instead of 1.2 million cars,
 - the average trip is 8.1 km and 19 minutes door to door (26 km/h including a station wait of 60 s on average, 120 s at most),
 - about **15 km² of parking** is freed.

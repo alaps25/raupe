@@ -238,7 +238,7 @@ const loadColor = (u) => { // u = utilisation 0..2
 
 /* ------------------------------------------------------------------ deck */
 let view = { longitude: 13.405, latitude: 52.505, zoom: 10.25, pitch: 0, bearing: 0, minZoom: 8.8, maxZoom: 19.6, maxPitch: 65 };
-const S = { t: 7.5 * 3600, playing: true, speed: 120, layers: {}, metric: 'none', hover: null, selected: null, tOld: 7.5 * 3600 };
+const S = { t: 7.5 * 3600, playing: true, speed: 30, layers: {}, metric: 'none', hover: null, selected: null, tOld: 7.5 * 3600 };
 const dk = new Deck({
   parent: $('#map'), controller: { inertia: 250, keyboard: false }, views: new MapView({ repeat: false }), viewState: view,
   onViewStateChange: ({ viewState }) => { view = viewState; dk.setProps({ viewState: view }); layersDirty = true; },

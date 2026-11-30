@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAUPE · Berlin without cars</title>
 <meta name="description" content="What if cars were never invented? A modular caterpillar transit system, simulated on Berlin's real streets with open data.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RAUPE">
+<meta property="og:title" content="RAUPE · Berlin, if cars were never invented">
+<meta property="og:description" content="A live simulation: small driverless modules roam Berlin's real streets, couple into caterpillar-like trains on the main roads and split apart again. Built only from open data.">
+<meta property="og:url" content="https://raupe.pages.dev/">
+<meta property="og:image" content="https://raupe.pages.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of Berlin at night with thousands of glowing modules moving along the city's streets, titled RAUPE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RAUPE · Berlin, if cars were never invented">
+<meta name="twitter:image" content="https://raupe.pages.dev/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0e18'/%3E%3Cg fill='%23ffb840'%3E%3Crect x='4' y='13' width='6' height='6' rx='3'/%3E%3Crect x='11' y='13' width='6' height='6' rx='3'/%3E%3Crect x='18' y='13' width='6' height='6' rx='3'/%3E%3C/g%3E%3Crect x='25' y='12' width='4' height='8' rx='2' fill='%2355f0ff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -48,7 +60,7 @@
   <section class="glass card" id="card-layers">
     <h2>Layers</h2>
     <label class="chk"><input type="checkbox" id="l-pods" checked><span>Modules &amp; caterpillars</span></label>
-    <label class="chk"><input type="checkbox" id="l-roads" checked><span>Existing streets</span></label>
+    <label class="chk"><input type="checkbox" id="l-roads"><span>Existing streets</span></label>
     <label class="chk"><input type="checkbox" id="l-load"><span>Corridor load <em>(% of capacity)</em></span></label>
     <label class="chk"><input type="checkbox" id="l-stations" checked><span>Swap stations</span></label>
     <label class="chk"><input type="checkbox" id="l-blocks" checked><span>Residents per block</span></label>
@@ -109,8 +121,8 @@
   <div class="ctl">
     <label>Speed
       <select id="speed">
-        <option value="10">10×</option><option value="30">30×</option><option value="60">1 min / s</option>
-        <option value="120" selected>2 min / s</option><option value="300">5 min / s</option><option value="900">15 min / s</option>
+        <option value="10">10×</option><option value="30" selected>30×</option><option value="60">1 min / s</option>
+        <option value="120">2 min / s</option><option value="300">5 min / s</option><option value="900">15 min / s</option>
       </select>
     </label>
     <label>Time <input type="time" id="timepick" step="60" aria-label="Time of day (Berlin)"></label>
