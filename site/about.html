@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>About RAUPE</title>
+<style>
+:root{--bg:#11141f;--text:#e9ecf6;--muted:#98a0b8;--line:rgba(255,255,255,.12);--accent:#ffb840;--accent2:#55f0ff;--card:rgba(255,255,255,.05)}
+:root[data-look=day]{--bg:#fbfaf6;--text:#1a1e2c;--muted:#636a80;--line:rgba(20,24,40,.14);--accent:#e5560f;--accent2:#007a8a;--card:rgba(20,24,40,.045)}
+*{box-sizing:border-box}
+body{margin:0;padding:38px clamp(20px,5vw,48px) 70px;background:var(--bg);color:var(--text);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+h1{font-size:30px;line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+h1 small{display:block;font-size:12px;letter-spacing:.32em;color:var(--accent);margin-bottom:10px;font-weight:700}
+h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:38px 0 10px;border-top:1px solid var(--line);padding-top:22px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:17px;color:var(--text)}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 6px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.k b{display:block;font-size:22px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.k span{font-size:12px;color:var(--muted);line-height:1.3;display:block}
+ul{padding-left:20px;max-width:72ch}li{margin:4px 0}
+code{background:var(--card);padding:1px 6px;border-radius:6px;font-size:13px}
+table{border-collapse:collapse;width:100%;max-width:760px;font-size:13px;margin:8px 0}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}
+svg{width:100%;max-width:820px;height:auto;display:block;margin:14px 0;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.seg{fill:var(--accent)}.single{fill:var(--accent2)}.road{stroke:var(--line);stroke-width:26;fill:none;stroke-linecap:round}.roadc{stroke:var(--muted);opacity:.35;stroke-width:34;fill:none;stroke-linecap:round}
+text{fill:var(--text);font:12px -apple-system,sans-serif}.t2{fill:var(--muted)}
+a{color:var(--accent2)}
+.verdict{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:14px 0}
+</style></head>
+<body>
+<h1><small>RAUPE</small>Berlin, if the car had never been invented</h1>
+<p class="muted">An art-and-research project on open data. Everything on the map, from streets and neighbourhoods to the simulated day, is computed from OpenStreetMap and the Berlin Geoportal, with open-source tools only.</p>
+
+<h2>Abstract</h2>
+<p class="lead">Suppose the combustion engine never made it onto the road. No Benz Patent-Motorwagen, no Autobahn, no parking space, no <i>Stau</i>. Berlin would still have been built: Siemens's electric tram runs through Lichterfelde in 1881, the Stadtbahn follows in 1882, the U-Bahn in 1902, and the city grows around walking, cycling and rail. What it would lack is the one thing the car sold: <b>flexible, door-to-door mobility</b>.</p>
+<p>Today's answer in that world is <b>RAUPE</b> (German for <i>caterpillar</i>): a fleet of small, electric, autonomous <b>modules</b>, 1.2&nbsp;m wide and seating one or two. A module is summoned like a lift and runs alone at 20–25&nbsp;km/h through neighbourhood streets, so short trips are covered by a single block. To go further it rolls to the nearest of <b data-k="stations">321</b> <b>swap stations</b> on the arterials, waits for its caterpillar to depart (when 20 modules are ready or after 120&nbsp;s, whichever comes first) and <b>couples with the modules heading the same way</b>. Together they run as a <b>caterpillar</b> at 45–80&nbsp;km/h in a green wave. Where routes diverge, modules at the tail <b>peel off</b> and finish alone, so blocks swap through the city like cells passing along a tissue.</p>
+<p>We tested the idea on Berlin's real streets, keeping the street plan exactly as OpenStreetMap records it (<b data-k="street_km">6,315</b>&nbsp;km). A gravity-model weekday of <b data-k="trips">2.8&nbsp;M</b> module trips, built from 3.88&nbsp;M residents in 25,000 census blocks, 143 official neighbourhoods and 47,000 points of interest, shows that <b data-k="convoy_pct">56&nbsp;%</b> of trips ride in a caterpillar, the whole city runs on roughly <b data-k="fleet">104,500</b> modules (instead of 1.2&nbsp;M cars) and about <b data-k="park">15&nbsp;km²</b> of parking is freed.</p>
+<div class="verdict"><b>Verdict.</b> Feasible on today's streets for <b data-k="ok">136 of 143</b> neighbourhoods. A handful of arterial neighbourhoods around Frankfurter Allee, Neu-Lichtenberg and northern Prenzlauer Berg would need extra convoy lanes or smarter load-balancing. This is a plausibility study, not a forecast.</div>
+
+<h2>How a trip works</h2>
+<svg viewBox="0 0 820 250" role="img" aria-label="A module drives alone, waits at a swap station, couples into a caterpillar, rides the arterial, then peels off and finishes alone">
+  <path class="road" d="M30 190 L200 190 L200 130 L330 130"/><path class="roadc" d="M330 130 L620 130"/><path class="road" d="M620 130 L700 130 L700 190 L790 190"/><path class="road" d="M620 130 L700 130 L700 60 L790 60"/>
+  <g class="single"><rect x="60" y="184" width="22" height="12" rx="6"/><rect x="130" y="184" width="22" height="12" rx="6"/></g>
+  <circle cx="330" cy="130" r="17" fill="none" stroke="var(--accent)" stroke-width="2"/>
+  <g class="seg"><rect x="350" y="124" width="20" height="12" rx="6"/><rect x="372" y="124" width="20" height="12" rx="6"/><rect x="394" y="124" width="20" height="12" rx="6"/><rect x="416" y="124" width="20" height="12" rx="6"/><rect x="438" y="124" width="20" height="12" rx="6"/><rect x="460" y="124" width="20" height="12" rx="6"/></g>
+  <g class="single"><rect x="728" y="184" width="22" height="12" rx="6"/></g><g class="single"><rect x="728" y="54" width="22" height="12" rx="6"/></g>
+  <g class="seg"><rect x="560" y="124" width="20" height="12" rx="6"/><rect x="582" y="124" width="20" height="12" rx="6"/></g>
+  <text x="38" y="225">1 · alone through the quiet streets</text><text x="38" y="241" class="t2">20–25 km/h, no junction stops needed</text>
+  <text x="262" y="95">2 · swap station</text><text x="262" y="111" class="t2">depart when full or after 120 s</text>
+  <text x="390" y="165">3 · caterpillar on the arterial · 45–80 km/h</text>
+  <text x="560" y="95">4 · tail modules peel off</text><text x="560" y="111" class="t2">where routes diverge</text>
+  <text x="640" y="225">5 · alone again to the door</text>
+</svg>
+<p class="muted">On the map, <span style="color:var(--accent2)">●</span> is a module driving alone, <span style="color:var(--accent)">●</span> is a module riding inside a caterpillar and a white dot is a module waiting at a swap station to couple. Swap stations (rings) sit on arterial junctions at least 1.1&nbsp;km apart.</p>
+
+<h2>What the simulated day says</h2>
+<div class="grid" id="kpis"></div>
+<p class="muted">Counts are scaled up to the full city. The map shows a 1-in-4 sample of the trips so it can run smoothly in a browser.</p>
+
+<h2>How it was built</h2>
+<ol>
+<li><b>Streets.</b> 90,823 OSM ways (motorway to living street, no footways) are contracted into 103,483 junction-to-junction links and routed with Dijkstra. All links are usable both ways, since modules are narrow and there are no cars. Arterials (secondary and above, 1,577&nbsp;km) host the caterpillars.</li>
+<li><b>People.</b> Residents per block (2023, with age groups) from the Umweltatlas, summed into 500&nbsp;m cells and 143 Bezirksregionen.</li>
+<li><b>Destinations.</b> A jobs proxy from OSM offices, shops, schools, hospitals and land-use areas, scaled to about 2&nbsp;M workplaces. Leisure and education attractors come from cafés, culture, parks and schools.</li>
+<li><b>Trips.</b> Nine trip purposes (commute, school, errands, leisure, business) with their own hourly profiles. Destinations come from a gravity model, and trips are routed on the street graph. 3.2 trips per person per day, 30&nbsp;% of them by module, 1.3 people per module.</li>
+<li><b>Caterpillars.</b> A module that rides at least 900&nbsp;m on arterials docks at the first swap station on that stretch. Modules in the same departure batch at a station (it leaves when 20 modules are ready or 120&nbsp;s after the first arrived, whichever comes first; passengers never change vehicle) couple for as long as their routes overlap by 500&nbsp;m or more, up to 20 per convoy. Whoever diverges first sits at the tail.</li>
+<li><b>Load.</b> Each link's flow per hour, divided by capacity (3,000 modules per lane per hour, a platooned lane), gives the utilisation. A neighbourhood's verdict is the worse of its arterial utilisation (90th percentile) and its module density (modules per lane-km against a limit of 55 modules per lane-km).</li>
+</ol>
+
+<h2>Honest caveats</h2>
+<ul>
+<li>It is an art-project plausibility model, not a calibrated transport model. Demand is synthetic (gravity model), not observed.</li>
+<li>Routing is all-or-nothing shortest path with no congestion feedback, so hotspots are <b>upper bounds</b>. A real dispatcher would spread the load over parallel streets.</li>
+<li>The lane capacity of 3,000 modules/h is an assumption for coordinated platoons. With a car-like 1,800/h, 0.7&nbsp;% of arterial length overloads and 7 neighbourhoods become tight or worse (see the sensitivity table in the repo's docs).</li>
+<li>The jobs figure is a proxy built from POIs. Rail (S/U/tram) is not simulated; it is shown only as context.</li>
+<li>The map shows a 1-in-4 sample, so a convoy on screen has at most 5 modules; it stands for up to 20 real ones. Dock waits (60&nbsp;s on average, 120&nbsp;s at most) do not depend on the sample.</li>
+</ul>
+
+<h2>Open data &amp; tools</h2>
+<table>
+<tr><th>What</th><th>Source &amp; licence</th></tr>
+<tr><td>Streets, rails, water, parks, POIs, land use</td><td>© OpenStreetMap contributors, ODbL. Extract by BBBike.</td></tr>
+<tr><td>Residents per block 2023</td><td>Amt für Statistik Berlin-Brandenburg / Einwohnerdichte 2023 (Umweltatlas), CC BY 3.0 DE</td></tr>
+<tr><td>Neighbourhoods (LOR Bezirksregionen)</td><td>Amt für Statistik Berlin-Brandenburg, LOR 01.01.2021 (Berlin Geoportal), CC BY 3.0 DE</td></tr>
+<tr><td>Rendering</td><td>deck.gl (MIT). No map tiles or API keys.</td></tr>
+<tr><td>Pipeline</td><td>Python: pyosmium, shapely, numpy, scipy, igraph, pyproj</td></tr>
+</table>
+<script>
+try { const p = parent.document.documentElement.dataset.look; document.documentElement.dataset.look = p || 'night'; } catch (e) {}
+fetch('data/stats.json').then(r => r.json()).then(({ city: c }) => {
+  const f = (n) => Math.round(n).toLocaleString('en-US');
+  const set = (k, v) => document.querySelectorAll('[data-k="' + k + '"]').forEach(e => e.innerHTML = v);
+  set('stations', c.stations); set('street_km', f(c.street_km)); set('trips', (c.trips_full_scale / 1e6).toFixed(1) + '&nbsp;M'); set('convoy_pct', Math.round(c.convoy_trip_share * 100) + '&nbsp;%');
+  set('fleet', f(Math.round(c.fleet_estimate / 1000) * 1000)); set('park', c.parking_freed_km2 + '&nbsp;km²'); set('ok', (c.zone_classes[0] + c.zone_classes[1]) + ' of 143');
+  const peak = c.peak_active_time_min, hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const K = [[f(c.peak_active_modules), 'modules on the road at the evening peak (' + hm(peak) + ')'], [f(Math.round(c.fleet_estimate / 1000) * 1000), 'modules needed incl. reserve, vs 1.2 M cars today'],
+    [c.mean_trip_km.toFixed(1) + ' km', 'average trip, ' + Math.round(c.mean_trip_min) + ' min door to door'], [c.mean_speed_kmh.toFixed(0) + ' km/h', 'average speed including waiting'],
+    [(c.module_km_day / 1e6).toFixed(1) + ' M km', 'module-km per day'], [Math.round(c.convoy_km_share * 100) + '%', 'of all kilometres driven inside caterpillars'],
+    [Math.round(c.corridor_util_p90_peak * 100) + '%', 'arterial use, busiest hour (90th percentile)'], [c.corridor_km_over_100pct.toFixed(1) + ' km', 'of ' + f(c.corridor_km) + ' km arterials over capacity']];
+  document.getElementById('kpis').innerHTML = K.map(([b, s]) => '<div class="k"><b>' + b + '</b><span>' + s + '</span></div>').join('');
+});
+</script>
+</body></html>

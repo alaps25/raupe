@@ -1,0 +1,122 @@
+[
+ {
+  "bezirk": "Charlottenburg-Wilmersdorf",
+  "pop": 343069,
+  "peak_modules": 6806,
+  "convoy_share": 0.22583922680381951,
+  "max_stress": 0.304,
+  "mean_trip_min": 16.876775710429307,
+  "cars": 106156,
+  "parking_ha": 132.6
+ },
+ {
+  "bezirk": "Friedrichshain-Kreuzberg",
+  "pop": 293457,
+  "peak_modules": 6113,
+  "convoy_share": 0.24220302378122555,
+  "max_stress": 1.375,
+  "mean_trip_min": 16.068331673661,
+  "cars": 90804,
+  "parking_ha": 113.60000000000002
+ },
+ {
+  "bezirk": "Lichtenberg",
+  "pop": 311869,
+  "peak_modules": 4627,
+  "convoy_share": 0.32316654393250377,
+  "max_stress": 0.787,
+  "mean_trip_min": 18.807750414306085,
+  "cars": 96498,
+  "parking_ha": 120.7
+ },
+ {
+  "bezirk": "Marzahn-Hellersdorf",
+  "pop": 291948,
+  "peak_modules": 3560,
+  "convoy_share": 0.2983548942098819,
+  "max_stress": 0.254,
+  "mean_trip_min": 20.72704433062522,
+  "cars": 90337,
+  "parking_ha": 112.9
+ },
+ {
+  "bezirk": "Mitte",
+  "pop": 397134,
+  "peak_modules": 9831,
+  "convoy_share": 0.2535063412248449,
+  "max_stress": 0.555,
+  "mean_trip_min": 16.098676176701154,
+  "cars": 122885,
+  "parking_ha": 153.79999999999998
+ },
+ {
+  "bezirk": "Neuk\u00f6lln",
+  "pop": 329993,
+  "peak_modules": 4289,
+  "convoy_share": 0.2148232670333154,
+  "max_stress": 0.447,
+  "mean_trip_min": 18.66821958734012,
+  "cars": 102107,
+  "parking_ha": 127.69999999999999
+ },
+ {
+  "bezirk": "Pankow",
+  "pop": 424295,
+  "peak_modules": 6591,
+  "convoy_share": 0.3244958174467453,
+  "max_stress": 0.653,
+  "mean_trip_min": 18.069881866431366,
+  "cars": 131286,
+  "parking_ha": 164.0
+ },
+ {
+  "bezirk": "Reinickendorf",
+  "pop": 268792,
+  "peak_modules": 3429,
+  "convoy_share": 0.2842986549714951,
+  "max_stress": 0.369,
+  "mean_trip_min": 21.177588309745712,
+  "cars": 83169,
+  "parking_ha": 103.89999999999999
+ },
+ {
+  "bezirk": "Spandau",
+  "pop": 257079,
+  "peak_modules": 3369,
+  "convoy_share": 0.31904497917639213,
+  "max_stress": 0.366,
+  "mean_trip_min": 21.366104599355683,
+  "cars": 79546,
+  "parking_ha": 99.50000000000001
+ },
+ {
+  "bezirk": "Steglitz-Zehlendorf",
+  "pop": 310433,
+  "peak_modules": 4168,
+  "convoy_share": 0.20796235553274467,
+  "max_stress": 0.251,
+  "mean_trip_min": 20.58437277862995,
+  "cars": 96058,
+  "parking_ha": 120.1
+ },
+ {
+  "bezirk": "Tempelhof-Sch\u00f6neberg",
+  "pop": 355868,
+  "peak_modules": 6934,
+  "convoy_share": 0.22263849996166749,
+  "max_stress": 0.511,
+  "mean_trip_min": 18.454615017474715,
+  "cars": 110113,
+  "parking_ha": 137.7
+ },
+ {
+  "bezirk": "Treptow-K\u00f6penick",
+  "pop": 294001,
+  "peak_modules": 6496,
+  "convoy_share": 0.290076441190633,
+  "max_stress": 0.475,
+  "mean_trip_min": 21.846536089952846,
+  "cars": 90967,
+  "parking_ha": 113.50000000000001
+ }
+]

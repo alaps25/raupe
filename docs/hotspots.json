@@ -1,0 +1,110 @@
+[
+ {
+  "name": "Frankfurter Allee Nord",
+  "bezirk": "Friedrichshain-Kreuzberg",
+  "stress": 1.375,
+  "corridor_util_p90": 1.375,
+  "peak_modules": 924,
+  "peak_hour": 16,
+  "pop": 31439
+ },
+ {
+  "name": "Neu-Lichtenberg",
+  "bezirk": "Lichtenberg",
+  "stress": 0.787,
+  "corridor_util_p90": 0.787,
+  "peak_modules": 429,
+  "peak_hour": 16,
+  "pop": 35492
+ },
+ {
+  "name": "Frankfurter Allee S\u00fcd FK",
+  "bezirk": "Friedrichshain-Kreuzberg",
+  "stress": 0.751,
+  "corridor_util_p90": 0.751,
+  "peak_modules": 1035,
+  "peak_hour": 16,
+  "pop": 57037
+ },
+ {
+  "name": "Helmholtzplatz",
+  "bezirk": "Pankow",
+  "stress": 0.653,
+  "corridor_util_p90": 0.653,
+  "peak_modules": 259,
+  "peak_hour": 16,
+  "pop": 22949
+ },
+ {
+  "name": "Prenzlauer Berg Nordwest",
+  "bezirk": "Pankow",
+  "stress": 0.557,
+  "corridor_util_p90": 0.557,
+  "peak_modules": 774,
+  "peak_hour": 16,
+  "pop": 27543
+ },
+ {
+  "name": "Osloer Stra\u00dfe",
+  "bezirk": "Mitte",
+  "stress": 0.555,
+  "corridor_util_p90": 0.555,
+  "peak_modules": 581,
+  "peak_hour": 8,
+  "pop": 38913
+ },
+ {
+  "name": "Sch\u00f6neberg Nordost",
+  "bezirk": "Tempelhof-Sch\u00f6neberg",
+  "stress": 0.511,
+  "corridor_util_p90": 0.511,
+  "peak_modules": 391,
+  "peak_hour": 16,
+  "pop": 23950
+ },
+ {
+  "name": "Dammvorstadt",
+  "bezirk": "Treptow-K\u00f6penick",
+  "stress": 0.475,
+  "corridor_util_p90": 0.475,
+  "peak_modules": 458,
+  "peak_hour": 16,
+  "pop": 12279
+ },
+ {
+  "name": "N\u00f6rdliche Luisenstadt",
+  "bezirk": "Friedrichshain-Kreuzberg",
+  "stress": 0.458,
+  "corridor_util_p90": 0.458,
+  "peak_modules": 529,
+  "peak_hour": 16,
+  "pop": 19743
+ },
+ {
+  "name": "Sch\u00f6neberg S\u00fcdost",
+  "bezirk": "Tempelhof-Sch\u00f6neberg",
+  "stress": 0.457,
+  "corridor_util_p90": 0.457,
+  "peak_modules": 442,
+  "peak_hour": 15,
+  "pop": 31500
+ },
+ {
+  "name": "Tempelhof Nord",
+  "bezirk": "Tempelhof-Sch\u00f6neberg",
+  "stress": 0.454,
+  "corridor_util_p90": 0.454,
+  "peak_modules": 505,
+  "peak_hour": 16,
+  "pop": 19297
+ },
+ {
+  "name": "Schillerpromenade",
+  "bezirk": "Neuk\u00f6lln",
+  "stress": 0.447,
+  "corridor_util_p90": 0.447,
+  "peak_modules": 340,
+  "peak_hour": 16,
+  "pop": 33175
+ }
+]

@@ -1,0 +1,426 @@
+{
+ "params": {
+  "cars": 1230000,
+  "tomtom_min_per_10km": {
+   "avg": 28.98,
+   "am": 31.58,
+   "pm": 34.68
+  },
+  "deaths_2024": 55,
+  "deaths_2025": 37,
+  "injured_2024": 16424,
+  "crashes_2024": 133365,
+  "noise_ge55_lden": 1172900,
+  "noise_share": 0.319,
+  "berlin_co2_mt": 13.9,
+  "traffic_co2_mt": 5.6,
+  "nox_share_traffic": 0.37,
+  "pm10_share_traffic": 0.24,
+  "park_search_walk_min": 4.0,
+  "car_g_co2_km": 150.0,
+  "ev_car_kwh_km": 0.18,
+  "car_cost_eur_km": 0.6,
+  "car_mass_t": 1.5,
+  "car_local_speed": 40.0,
+  "car_use_h": 1.0,
+  "parking_m2": 12.5,
+  "pickup_wait_min": 2.0,
+  "mod_kwh_km": 0.09,
+  "charge_loss": 0.1,
+  "platoon_saving": 0.05,
+  "grid_g_kwh": 380.0,
+  "grid_g_kwh_2035": 100.0,
+  "mod_mass_t": 0.45,
+  "mod_local_speed": 25.0,
+  "depot_m2": 6.0,
+  "mod_capex": 15000.0,
+  "mod_life_years": 5,
+  "op_days": 330,
+  "mod_maint_eur_km": 0.03,
+  "mod_ops_eur_km": 0.05,
+  "elec_eur_kwh": 0.25,
+  "station_capex": 2000000.0,
+  "station_life": 20,
+  "days_per_year": 300,
+  "persons_per_vehicle": 1.3,
+  "eur_per_hour": 10.0,
+  "housing_share": 0.1,
+  "plot_ratio": 2.0,
+  "flat_m2": 70.0,
+  "pitch_m2": 7140.0,
+  "tempelhof_km2": 3.55
+ },
+ "times": {
+  "all": {
+   "n": 2840592,
+   "km": 8.066942913775678,
+   "car": 28.342222347214868,
+   "mod": 20.76840217473949,
+   "save": 7.573820172475379,
+   "pct": 26.72274629593273
+  },
+  "am": {
+   "n": 391024,
+   "km": 8.367656436690112,
+   "car": 30.425059027067373,
+   "mod": 21.0971767187564,
+   "save": 9.327882308310969,
+   "pct": 30.658551229144713
+  },
+  "pm": {
+   "n": 409688,
+   "km": 8.085967155106403,
+   "car": 32.042134093909006,
+   "mod": 20.491622483059054,
+   "save": 11.550511610849954,
+   "pct": 36.04788487869673
+  },
+  "commute": {
+   "n": 1027296,
+   "km": 9.856454352964228,
+   "car": 33.98740071985862,
+   "mod": 24.091622182990164,
+   "save": 9.89577853686846,
+   "pct": 29.11602042896567
+  },
+  "commute_am": {
+   "n": 217844,
+   "km": 9.83815030678894,
+   "car": 35.06887866883946,
+   "mod": 23.830144218424792,
+   "save": 11.238734450414672,
+   "pct": 32.047601397648556
+  },
+  "errand": {
+   "n": 564068,
+   "km": 5.688455324430855,
+   "car": 21.16903611444895,
+   "mod": 16.193893240844005,
+   "save": 4.975142873604941,
+   "pct": 23.50198113275999
+  },
+  "school": {
+   "n": 281880,
+   "km": 5.393517076980554,
+   "car": 20.304972345790702,
+   "mod": 15.633605790809257,
+   "save": 4.671366554981442,
+   "pct": 23.006022738808774
+  }
+ },
+ "headline": [
+  {
+   "label": "Fewer vehicles",
+   "value": "-92 %",
+   "sub": "104k modules instead of 1,230k cars"
+  },
+  {
+   "label": "Land freed",
+   "value": "14.7 km\u00b2",
+   "sub": "\u2248 4 Tempelhofer Felder of former parking"
+  },
+  {
+   "label": "Time per trip",
+   "value": "7.6 min less",
+   "sub": "9.9 min less per commute, 11.6 less in the evening rush"
+  },
+  {
+   "label": "CO\u2082 from these trips",
+   "value": "-75 %",
+   "sub": "\u2248 0.8 Mt a year saved on today's grid"
+  },
+  {
+   "label": "Crash energy",
+   "value": "\u221288 %",
+   "sub": "per vehicle on local streets (mass x speed\u00b2)"
+  },
+  {
+   "label": "Cost per km",
+   "value": "-75 %",
+   "sub": "\u2248 \u20ac0.15 vs \u20ac0.60 for a private car"
+  }
+ ],
+ "rows": [
+  {
+   "group": "Time and comfort",
+   "aspect": "Average door-to-door trip",
+   "today": "28.3 min",
+   "raupe": "20.8 min",
+   "change": "-7.6 min (-27 %)",
+   "basis": "DATA+ASSUM",
+   "note": "Same 8.1 km trips. Car: TomTom's Berlin pace for the hour of day plus 4 min to park and walk. Module: simulated ride plus waiting at a swap station plus 2 min to be picked up."
+  },
+  {
+   "group": "Time and comfort",
+   "aspect": "Morning rush hour (07-09)",
+   "today": "30.4 min",
+   "raupe": "21.1 min",
+   "change": "-9.3 min (-31 %)",
+   "basis": "DATA+ASSUM",
+   "note": "TomTom: 10 km takes about 31.6 min in the morning peak (19 km/h)."
+  },
+  {
+   "group": "Time and comfort",
+   "aspect": "Evening rush hour (16-18)",
+   "today": "32.0 min",
+   "raupe": "20.5 min",
+   "change": "-11.6 min (-36 %)",
+   "basis": "DATA+ASSUM",
+   "note": "TomTom: 10 km takes about 34.7 min in the evening peak (17 km/h). The module model has no congestion feedback, so read this as best case."
+  },
+  {
+   "group": "Time and comfort",
+   "aspect": "Commute, one way (avg. 9.9 km)",
+   "today": "34.0 min",
+   "raupe": "24.1 min",
+   "change": "-9.9 min (-29 %)",
+   "basis": "DATA+ASSUM",
+   "note": "A daily commuter gets back roughly 76 hours a year (2 trips x 230 days)."
+  },
+  {
+   "group": "Time and comfort",
+   "aspect": "Shopping and errands",
+   "today": "21.2 min",
+   "raupe": "16.2 min",
+   "change": "-5.0 min (-24 %)",
+   "basis": "DATA+ASSUM",
+   "note": "Short trips gain least on the road (no caterpillar leg) but most from not parking."
+  },
+  {
+   "group": "Time and comfort",
+   "aspect": "Time nobody has to drive",
+   "today": "every car trip needs a driver",
+   "raupe": "889k hours a day",
+   "change": "\u2248 111k full working days a day",
+   "basis": "MODEL",
+   "note": "Driver-hours across all module trips. In the module it is time to read, work, sleep, or look out of the window. Not included in the minutes above."
+  },
+  {
+   "group": "Time and comfort",
+   "aspect": "Travel time saved by the city",
+   "today": "-",
+   "raupe": "466k person-hours a day",
+   "change": "\u2248 140 million hours a year (\u2248 \u20ac1.4 bn at \u20ac10/h)",
+   "basis": "ESTIMATE",
+   "note": "Per-trip saving x 3.7 M person-trips x 300 weekday-equivalents. The euro figure is illustrative."
+  },
+  {
+   "group": "Time and comfort",
+   "aspect": "Who can travel",
+   "today": "licence, health and a car (or a bus timetable)",
+   "raupe": "anyone who can press a button",
+   "change": "children, older people, people with disabilities",
+   "basis": "QUALITATIVE",
+   "note": "Door-to-door service without owning or driving a vehicle. Needs accessible module designs."
+  },
+  {
+   "group": "Climate and air",
+   "aspect": "Energy per kilometre",
+   "today": "0.20 kWh (electric car)",
+   "raupe": "0.098 kWh",
+   "change": "-51 % vs an electric car",
+   "basis": "ESTIMATE",
+   "note": "A 1.2 m, 450 kg module with 5 % platooning saving on the 26 % of km in caterpillars. A petrol car uses roughly 5-6x as much final energy per km."
+  },
+  {
+   "group": "Climate and air",
+   "aspect": "CO\u2082 per kilometre (today's grid)",
+   "today": "150 g (today's car fleet)",
+   "raupe": "37 g",
+   "change": "-75 %",
+   "basis": "ESTIMATE",
+   "note": "German grid 380 g/kWh. Against an all-electric car fleet the module is still -51 % (75 g)."
+  },
+  {
+   "group": "Climate and air",
+   "aspect": "CO\u2082 per kilometre (2035 grid)",
+   "today": "150 g (today's car fleet)",
+   "raupe": "10 g",
+   "change": "-93 %",
+   "basis": "ESTIMATE",
+   "note": "Assumes 100 g/kWh. Against electric cars: 20 g."
+  },
+  {
+   "group": "Climate and air",
+   "aspect": "CO\u2082 per year for these trips",
+   "today": "1.03 Mt",
+   "raupe": "0.26 Mt",
+   "change": "\u22120.78 Mt a year",
+   "basis": "ESTIMATE",
+   "note": "= 14 % of Berlin's traffic CO\u2082 (5.6 Mt) and 5.6 % of all Berlin CO\u2082 (13.9 Mt, 2023). Buses, trucks and vans are not included."
+  },
+  {
+   "group": "Climate and air",
+   "aspect": "Tailpipe NO\u2093 and exhaust particles",
+   "today": "road traffic emits 37 % of Berlin's NO\u2093 and 24 % of its PM10 (2015)",
+   "raupe": "none from the modules",
+   "change": "the exhaust part of that disappears",
+   "basis": "QUALITATIVE",
+   "note": "Cars are only part of those shares (buses, trucks and abrasion are the rest), so the city-wide drop is smaller than the share."
+  },
+  {
+   "group": "Climate and air",
+   "aspect": "Tyre, brake and road dust",
+   "today": "cars of ~1.5 t on 40-50 km/h streets",
+   "raupe": "modules of ~450 kg, 25 km/h on local streets",
+   "change": "lower per km",
+   "basis": "QUALITATIVE",
+   "note": "Tyre wear grows with mass and with speed; electric braking reduces brake dust. Smaller than the exhaust gain, but real."
+  },
+  {
+   "group": "Climate and air",
+   "aspect": "Making the vehicles",
+   "today": "1,230k cars",
+   "raupe": "104k modules",
+   "change": "-92 % vehicles built and scrapped",
+   "basis": "QUALITATIVE",
+   "note": "Modules wear out faster (\u2248 219 km a day, 362k km in 5 years) but are lighter and simpler. Net effect per km not quantified here."
+  },
+  {
+   "group": "Space and city",
+   "aspect": "Vehicles needed",
+   "today": "1,230k cars",
+   "raupe": "104k modules",
+   "change": "-92 %",
+   "basis": "MODEL",
+   "note": "Peak 83,584 on the road at 16:40, plus 25 % reserve. Berlin's other vehicles (buses, trucks, vans) are not included."
+  },
+  {
+   "group": "Space and city",
+   "aspect": "Time a vehicle is in use",
+   "today": "\u2248 1.0 h a day (4 %), parked the rest",
+   "raupe": "\u2248 8.5 h a day (35 %)",
+   "change": "\u2248 9x more use per vehicle",
+   "basis": "DATA+ASSUM",
+   "note": "A module drives 219 km a day. Today's figure is the typical German car (about 1 hour of driving a day, assumption). That is why a tenth of the vehicles can do the work."
+  },
+  {
+   "group": "Space and city",
+   "aspect": "Land used by parking",
+   "today": "15.4 km\u00b2 (1.7 % of Berlin)",
+   "raupe": "0.6 km\u00b2 of depots",
+   "change": "14.7 km\u00b2 freed",
+   "basis": "DATA+ASSUM",
+   "note": "12.5 m\u00b2 per car. Not all of it is street kerb: garages and courtyards count. Equal to 4.2 Tempelhofer Felder or 2,066 football pitches."
+  },
+  {
+   "group": "Space and city",
+   "aspect": "If 10 % became housing",
+   "today": "-",
+   "raupe": "\u2248 42k homes",
+   "change": "without building on a single park",
+   "basis": "ESTIMATE",
+   "note": "10 % of freed land, plot ratio 2.0, 70 m\u00b2 per home. Illustrative. The other 90 % could be trees, cycle lanes, play streets and water-absorbing ground."
+  },
+  {
+   "group": "Space and city",
+   "aspect": "Street width used by a vehicle",
+   "today": "1.8 m car in 3 m lane",
+   "raupe": "1.2 m module",
+   "change": "two modules fit abreast in one lane",
+   "basis": "ESTIMATE",
+   "note": "Narrower vehicles let local streets keep their carriageway but give the rest to people, cycles and green."
+  },
+  {
+   "group": "Space and city",
+   "aspect": "Heat and rain",
+   "today": "asphalt for storage",
+   "raupe": "space to unseal",
+   "change": "cooler summer streets, less run-off",
+   "basis": "QUALITATIVE",
+   "note": "Freed parking can be unsealed and planted. Size depends on how it is reused."
+  },
+  {
+   "group": "Safety, health and noise",
+   "aspect": "Road deaths and injuries (Berlin)",
+   "today": "55 dead in 2024 (37 in 2025), 16,424 injured, 133,365 crashes",
+   "raupe": "no human driver, \u2264 25 km/h on local streets",
+   "change": "crash energy per vehicle on local streets \u2248 88 % lower",
+   "basis": "ESTIMATE",
+   "note": "Kinetic energy \u221d mass x speed\u00b2: (25/40)\u00b2 x (0.45/1.5) = 0.12. Direction clear, size depends on how safe the autonomy is. Caterpillars at 45-80 km/h need protected crossings."
+  },
+  {
+   "group": "Safety, health and noise",
+   "aspect": "Noise",
+   "today": "1,173k residents (32 %) at \u2265 55 dB Lden from road, tram and surface U-Bahn (2022)",
+   "raupe": "electric, slower on local streets",
+   "change": "quieter residential streets",
+   "basis": "QUALITATIVE",
+   "note": "Electric drive removes engine noise; below ~25-30 km/h almost all vehicle noise is gone. Arterial caterpillars still make tyre noise."
+  },
+  {
+   "group": "Safety, health and noise",
+   "aspect": "Walking and cycling",
+   "today": "share the street with fast cars",
+   "raupe": "slow, small, predictable vehicles",
+   "change": "safer and more pleasant",
+   "basis": "QUALITATIVE",
+   "note": "Berlin already moves 74 % of in-city trips without a car (SrV 2018). RAUPE is aimed at the other 26 %."
+  },
+  {
+   "group": "Safety, health and noise",
+   "aspect": "Air next to roads",
+   "today": "NO\u2082 is mainly a traffic pollutant (Umweltatlas)",
+   "raupe": "no exhaust",
+   "change": "lower roadside NO\u2082",
+   "basis": "QUALITATIVE",
+   "note": ""
+  },
+  {
+   "group": "Money",
+   "aspect": "Cost per kilometre",
+   "today": "\u2248 \u20ac0.60 (full cost of a private car)",
+   "raupe": "\u2248 \u20ac0.15 (vehicle, energy, upkeep, operations, stations)",
+   "change": "-75 %",
+   "basis": "ESTIMATE",
+   "note": "Module: capex \u20ac15,000 over 362k km = \u20ac0.041/km, energy \u20ac0.024, upkeep \u20ac0.03, remote operations \u20ac0.05, stations \u20ac0.004. Cost, not price: no profit, taxes or subsidies."
+  },
+  {
+   "group": "Money",
+   "aspect": "Cost of an average trip, per person",
+   "today": "\u2248 \u20ac3.72",
+   "raupe": "\u2248 \u20ac0.93",
+   "change": "-75 %",
+   "basis": "ESTIMATE",
+   "note": "8.1 km, 1.3 people per vehicle."
+  },
+  {
+   "group": "Money",
+   "aspect": "Upfront investment",
+   "today": "1,230k private cars already owned",
+   "raupe": "\u2248 \u20ac2.2 bn",
+   "change": "public or fleet-operator money",
+   "basis": "ESTIMATE",
+   "note": "104k modules x \u20ac15,000 plus 321 swap stations x \u20ac2 M. For scale: of the order of ten kilometres of new U-Bahn."
+  },
+  {
+   "group": "Money",
+   "aspect": "Household budget",
+   "today": "buying, insuring, parking, repairing a car",
+   "raupe": "pay per trip",
+   "change": "no ownership costs",
+   "basis": "QUALITATIVE",
+   "note": "A shared fleet turns a fixed cost into a variable one."
+  }
+ ],
+ "derived": {
+  "fleet": 104480,
+  "km_per_module": 219.32325330520558,
+  "km_per_car": 18.629994719778765,
+  "util_module": 0.35435658253538416,
+  "util_car": 0.031049991199631272,
+  "park_km2": 15.375,
+  "depot_km2": 0.62688,
+  "free_km2": 14.74812,
+  "homes_if_10pct": 42137.485714285714,
+  "hours_saved_year": 139841864.44391918,
+  "hands_free_hours_day": 888556.2178391266,
+  "mod_g_per_km": 37.12439224357035,
+  "mod_g_per_km_2035": 9.769576906202722,
+  "co2_saved_mt_year": 0.7759597593263241,
+  "energy_ratio_crash": 0.1171875,
+  "cost_km": 0.150118717536771,
+  "capex_total": 2209200000.0,
+  "mwh_per_day": 2238.6881439774606
+ }
+}

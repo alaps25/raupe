@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RAUPE · Berlin without cars</title>
+<meta name="description" content="What if cars were never invented? A modular caterpillar transit system, simulated on Berlin's real streets with open data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0e18'/%3E%3Cg fill='%23ffb840'%3E%3Crect x='4' y='13' width='6' height='6' rx='3'/%3E%3Crect x='11' y='13' width='6' height='6' rx='3'/%3E%3Crect x='18' y='13' width='6' height='6' rx='3'/%3E%3C/g%3E%3Crect x='25' y='12' width='4' height='8' rx='2' fill='%2355f0ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map"></div>
+
+<div id="loading">
+  <div class="loadbox">
+    <div class="worm"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>RAUPE</h1>
+    <p id="loadmsg">Loading Berlin…</p>
+    <div class="bar"><div id="loadbar"></div></div>
+  </div>
+</div>
+
+<header id="brand" class="glass">
+  <div class="logo"><i></i><i></i><i></i><b></b></div>
+  <div>
+    <h1>RAUPE</h1>
+    <p>Berlin, if cars were never invented</p>
+  </div>
+  <button id="btn-about" class="pill" title="Abstract, method and data">About</button>
+  <a class="pill" href="report.html" target="_blank" rel="noopener" title="RAUPE vs. today's Berlin: time, climate, space, safety, money">Report</a>
+</header>
+
+<aside id="left">
+  <section class="glass card" id="card-view">
+    <h2>Go to</h2>
+    <div class="row">
+      <select id="zone-select" aria-label="Jump to a neighbourhood"></select>
+    </div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section class="glass card" id="card-layers">
+    <h2>Layers</h2>
+    <label class="chk"><input type="checkbox" id="l-pods" checked><span>Modules &amp; caterpillars</span></label>
+    <label class="chk"><input type="checkbox" id="l-roads" checked><span>Existing streets</span></label>
+    <label class="chk"><input type="checkbox" id="l-load"><span>Corridor load <em>(% of capacity)</em></span></label>
+    <label class="chk"><input type="checkbox" id="l-stations" checked><span>Swap stations</span></label>
+    <label class="chk"><input type="checkbox" id="l-blocks" checked><span>Residents per block</span></label>
+    <label class="chk"><input type="checkbox" id="l-rail"><span>Today's S/U/Tram rails</span></label>
+    <label class="chk"><input type="checkbox" id="l-labels" checked><span>Neighbourhood names</span></label>
+    <label class="chk"><input type="checkbox" id="l-tilt"><span>3-D tilt</span></label>
+    <h2 style="margin-top:12px">Colour neighbourhoods by</h2>
+    <select id="metric" aria-label="Neighbourhood metric">
+      <option value="none">Nothing</option>
+      <option value="stress">Feasibility verdict</option>
+      <option value="density">Population density</option>
+      <option value="load">Module load at peak</option>
+      <option value="convoy">Share of km in caterpillars</option>
+      <option value="trip">Average door-to-door minutes</option>
+    </select>
+    <div id="legend"></div>
+  </section>
+</aside>
+
+<aside id="right">
+  <section class="glass card" id="card-now">
+    <h2>On the road right now <span class="sub">scaled to full city</span></h2>
+    <div class="big"><span id="k-active">–</span><small>modules</small></div>
+    <div class="trio">
+      <div><b id="k-conv">–</b><span>in caterpillars</span></div>
+      <div><b id="k-wait">–</b><span>waiting at docks</span></div>
+      <div><b id="k-ncv">–</b><span>caterpillars</span></div>
+    </div>
+    <canvas id="spark" height="64"></canvas>
+    <div class="legend-inline">
+      <span><i class="dot single"></i>single module</span>
+      <span><i class="dot convoy"></i>in caterpillar</span>
+      <span><i class="dot wait"></i>waiting to couple</span>
+    </div>
+  </section>
+
+  <section class="glass card" id="card-zone">
+    <div id="zone-empty">
+      <h2>Neighbourhood</h2>
+      <p class="muted">Hover or click a neighbourhood (Bezirksregion) to see whether the system would work there.</p>
+      <div class="kpis" id="city-kpis"></div>
+    </div>
+    <div id="zone-body" hidden></div>
+  </section>
+</aside>
+
+<footer id="timebar" class="glass">
+  <button id="play" class="round" aria-label="Play / pause"><svg viewBox="0 0 24 24" width="22" height="22"><path id="play-icon" d="M8 5v14l11-7z"/></svg></button>
+  <div class="clock">
+    <div id="clock">07:30</div>
+    <div id="daypart">Morning rush</div>
+  </div>
+  <div class="slidewrap">
+    <canvas id="daycurve"></canvas>
+    <input type="range" id="slider" min="0" max="86399" step="30" value="27000" aria-label="Time of day">
+    <div class="ticks"><span>0</span><span>3</span><span>6</span><span>9</span><span>12</span><span>15</span><span>18</span><span>21</span><span>24</span></div>
+  </div>
+  <div class="ctl">
+    <label>Speed
+      <select id="speed">
+        <option value="10">10×</option><option value="30">30×</option><option value="60">1 min / s</option>
+        <option value="120" selected>2 min / s</option><option value="300">5 min / s</option><option value="900">15 min / s</option>
+      </select>
+    </label>
+    <label>Time <input type="time" id="timepick" step="60" aria-label="Time of day (Berlin)"></label>
+    <label>Date <input type="date" id="date"></label>
+    <label>Look
+      <select id="theme"><option value="auto" selected>Auto (sun)</option><option value="day">Day</option><option value="night">Night</option></select>
+    </label>
+    <button id="now" class="pill" title="Jump to the current time in Berlin">Now</button>
+    <div class="sun" id="sun" title="Sunrise / sunset in Berlin on this date"></div>
+  </div>
+</footer>
+
+<div id="attrib">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL) · Statistics © Amt für Statistik Berlin-Brandenburg (CC BY 3.0 DE) · <a href="https://github.com/alaps25/raupe" target="_blank" rel="noopener">source</a></div>
+
+<div id="tooltip" hidden></div>
+
+<div id="about" class="modal" hidden>
+  <div class="sheet glass">
+    <button class="x" id="about-close" aria-label="Close">×</button>
+    <iframe id="about-frame" title="About" src="about.html"></iframe>
+  </div>
+</div>
+
+<script src="vendor/deck.gl.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
