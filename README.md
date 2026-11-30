@@ -6,6 +6,8 @@ An art-and-research project built entirely on **open data and open-source tools*
 - At **swap stations** on the arterials they wait (until 20 are ready or 120 s have passed) and **couple into caterpillars** (up to 20 modules) running 45–80 km/h in a green wave.
 - Where routes diverge, modules at the tail **peel off** and finish alone.
 
+**Live: <https://raupe.pages.dev>** · Source: <https://github.com/alaps25/raupe>
+
 Read the pitch in [`docs/abstract.md`](docs/abstract.md), the analysis in [`docs/feasibility.md`](docs/feasibility.md) and the case against today's car-based Berlin (time, climate, space, safety, money) in [`docs/comparison.md`](docs/comparison.md), also at <http://localhost:8765/report.html>.
 
 ## Run it
@@ -24,6 +26,16 @@ What you can do on the page:
 - **Click a neighbourhood** for its verdict (peak modules, arterial load, share of km in caterpillars, cars and parking freed).
 - **Layers**: corridor load, residents per block, rails, swap stations, 3-D tilt. **Colour neighbourhoods by** feasibility, density, load, caterpillar share or trip time.
 - Hover a module for its trip; hover a ring for the station's daily volume.
+
+## Deploy (Cloudflare Pages)
+
+The `site/` folder is the whole website (static files, no server). Cloudflare Pages caps single files at 25 MiB, so step 06 ships the trips file as `trips.bin.gz.000`, `.001`, ... and the page stitches them together.
+
+```bash
+npx wrangler login
+# run from an empty folder: wrangler writes config files into the folder you run it from
+npx wrangler pages deploy /path/to/raupe/site --project-name raupe --branch main
+```
 
 ## Rebuild the data (optional)
 

@@ -1,6 +1,6 @@
 /data/*
   Cache-Control: public, max-age=3600
-/data/trips.bin.gz
+/data/trips.bin.gz.*
   Content-Type: application/octet-stream
 /vendor/*
   Cache-Control: public, max-age=604800

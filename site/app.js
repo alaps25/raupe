@@ -18,8 +18,12 @@ let loadedParts = 0; const TOTAL_PARTS = 9;
 const tick = (msg) => { loadedParts++; loadbar.style.width = (100 * loadedParts / TOTAL_PARTS) + '%'; if (msg) loadmsg.textContent = msg; };
 const getJSON = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); const j = await r.json(); tick(); return j; };
 const getBuf = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); const b = await r.arrayBuffer(); tick(); return b; };
-const getGz = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status);
-  const raw = await r.arrayBuffer(); const m = new Uint8Array(raw, 0, 2);
+const getGz = async (u) => {
+  // the gzip file is shipped in numbered parts (u.000, u.001, ...) because some hosts cap file size; fall back to a single file
+  const parts = [];
+  for (let i = 0; ; i++) { const r = await fetch(`${u}.${String(i).padStart(3, '0')}`); if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) break; parts.push(await r.arrayBuffer()); }
+  if (!parts.length) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); parts.push(await r.arrayBuffer()); }
+  const raw = parts.length === 1 ? parts[0] : await new Blob(parts).arrayBuffer(); const m = new Uint8Array(raw, 0, 2);
   // some hosts already undo the gzip (Content-Encoding); only decompress when the bytes still start with the gzip magic number
   const b = (m[0] === 0x1f && m[1] === 0x8b) ? await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : raw; tick(); return b; };
 const DT = { int16: Int16Array, int32: Int32Array, uint8: Uint8Array, uint16: Uint16Array, uint32: Uint32Array, float32: Float32Array, float64: Float64Array };

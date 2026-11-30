@@ -214,7 +214,14 @@ for k, a in tsec.items():
 with gzip.open(OUT / "trips.bin.gz", "wb", compresslevel=6) as f:
     f.write(bytes(buf))
 json.dump(tmeta, open(OUT / "trips.json", "w"))
-print(f"trips.bin {len(buf)/1e6:.1f} MB raw -> {(OUT/'trips.bin.gz').stat().st_size/1e6:.1f} MB gz")
+# static hosts such as Cloudflare Pages cap single files at 25 MiB, so ship the gzip in 12 MB parts
+for old in OUT.glob("trips.bin.gz.*"): old.unlink()
+gz = (OUT / "trips.bin.gz").read_bytes()
+PART = 12_000_000
+for i in range(0, len(gz), PART):
+    (OUT / f"trips.bin.gz.{i // PART:03d}").write_bytes(gz[i:i + PART])
+(OUT / "trips.bin.gz").unlink()
+print(f"trips.bin {len(buf)/1e6:.1f} MB raw -> {len(gz)/1e6:.1f} MB gz in parts")
 
 # ====================================================================== basemap layers
 def simp(g, tol): return shapely.simplify(g, tol, preserve_topology=True)
