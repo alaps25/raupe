@@ -109,11 +109,22 @@ select:focus, input:focus-visible, button:focus-visible { outline: 2px solid var
 #tooltip { position: fixed; z-index: 20; pointer-events: none; background: var(--panel-solid); color: var(--text); border: 1px solid var(--line);
   border-radius: 10px; padding: 7px 10px; font-size: 12px; max-width: 260px; box-shadow: var(--shadow); }
 #tooltip b { display: block; margin-bottom: 1px; }
-#loading { position: fixed; inset: 0; z-index: 50; background: #090b12; display: grid; place-items: center; transition: opacity .6s; color: #e9ecf6; }
+#loading { position: fixed; inset: 0; z-index: 50; background: #090b12; display: grid; place-items: center; transition: opacity .6s, background .8s; color: #e9ecf6; }
 #loading.done { opacity: 0; pointer-events: none; }
-.loadbox { text-align: center; width: 320px; }
+.loadbox { text-align: center; width: min(440px, calc(100vw - 40px)); }
 .loadbox h1 { letter-spacing: .5em; font-size: 22px; margin: 16px 0 6px; padding-left: .5em; }
-.loadbox p { color: #98a0b8; margin-bottom: 14px; min-height: 20px; }
+.loadbox p { color: #98a0b8; margin: 14px 0; min-height: 20px; font-size: 13px; }
+.loadbox .pitch { color: #e9ecf6; font-size: 17px; line-height: 1.5; margin: 0 0 22px; min-height: 0; }
+.loadbox .fine { font-size: 11px; margin: 26px 0 0; color: #6f7792; }
+.launch { margin-top: 4px; padding: 13px 34px; border-radius: 999px; border: 0; background: #ffb840; color: #1a1305; font: inherit; font-weight: 650; font-size: 15px; letter-spacing: .02em; cursor: pointer; transition: transform .15s, opacity .3s, background .3s; }
+.launch:disabled { background: rgba(255,255,255,.1); color: #98a0b8; cursor: default; }
+.launch:not(:disabled):hover { transform: translateY(-1px); background: #ffc766; }
+.launch:focus-visible, .linkbtn:focus-visible, .more a:focus-visible { outline: 2px solid #55f0ff; outline-offset: 3px; }
+.more { margin-top: 18px; display: flex; justify-content: center; gap: 10px; font-size: 13px; color: #6f7792; }
+.more a, .linkbtn { color: #c4cad9; background: none; border: 0; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+.more a:hover, .linkbtn:hover { color: #ffb840; }
+#loading.ready { background: rgba(9, 11, 18, .9); backdrop-filter: blur(12px); }
+#loading.ready .bar, #loading.ready #loadmsg { display: none; }
 .bar { height: 3px; background: rgba(255,255,255,.1); border-radius: 2px; overflow: hidden; }
 #loadbar { height: 100%; width: 0; background: #ffb840; transition: width .3s; }
 .worm { display: flex; justify-content: center; gap: 4px; height: 26px; }
@@ -121,7 +132,7 @@ select:focus, input:focus-visible, button:focus-visible { outline: 2px solid var
 .worm i:nth-child(1) { animation-delay: 0s; } .worm i:nth-child(2) { animation-delay: .1s; } .worm i:nth-child(3) { animation-delay: .2s; }
 .worm i:nth-child(4) { animation-delay: .3s; } .worm i:nth-child(5) { animation-delay: .4s; } .worm i:nth-child(6) { animation-delay: .5s; background: #55f0ff; width: 12px; height: 18px; border-radius: 6px; }
 @keyframes inch { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
-.modal { position: fixed; inset: 0; z-index: 40; background: rgba(5, 7, 12, .55); display: grid; place-items: center; padding: 20px; backdrop-filter: blur(3px); }
+.modal { position: fixed; inset: 0; z-index: 60; background: rgba(5, 7, 12, .55); display: grid; place-items: center; padding: 20px; backdrop-filter: blur(3px); }
 .modal[hidden] { display: none; }
 .sheet { position: relative; width: min(920px, 100%); height: min(86vh, 900px); overflow: hidden; background: var(--panel-solid); }
 .sheet iframe { width: 100%; height: 100%; border: 0; background: transparent; }

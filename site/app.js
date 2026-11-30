@@ -15,7 +15,7 @@ const clockStr = (s) => { s = ((s % 86400) + 86400) % 86400; return pad2(Math.fl
 /* ------------------------------------------------------------------ loading */
 const loadbar = $('#loadbar'), loadmsg = $('#loadmsg');
 let loadedParts = 0; const TOTAL_PARTS = 9;
-const tick = (msg) => { loadedParts++; loadbar.style.width = (100 * loadedParts / TOTAL_PARTS) + '%'; if (msg) loadmsg.textContent = msg; };
+const tick = (msg) => { loadedParts++; const pc = Math.min(100, 100 * loadedParts / TOTAL_PARTS); loadbar.style.width = pc + '%'; const lb = document.getElementById('launch'); if (lb && lb.disabled) lb.textContent = 'Loading… ' + Math.round(pc) + '%'; if (msg) loadmsg.textContent = msg; };
 const getJSON = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); const j = await r.json(); tick(); return j; };
 const getBuf = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); const b = await r.arrayBuffer(); tick(); return b; };
 const getGz = async (u) => {
@@ -29,6 +29,8 @@ const getGz = async (u) => {
 const DT = { int16: Int16Array, int32: Int32Array, uint8: Uint8Array, uint16: Uint16Array, uint32: Uint32Array, float32: Float32Array, float64: Float64Array };
 const views = (meta, buf) => { const o = {}; for (const [k, s] of Object.entries(meta.sections)) o[k] = new DT[s.dtype](buf, s.offset, s.length); return o; };
 
+$('#intro-about').onclick = () => { $('#about').hidden = false; };
+$('#about-close').onclick = () => { $('#about').hidden = true; };
 loadmsg.textContent = 'Reading Berlin: streets, blocks, rails…';
 const [gMeta, tMeta, stats, zonesGJ, water, waterways, green, rail, railSt, blocks, stations] = await Promise.all([
   getJSON('data/graph.json'), getJSON('data/trips.json'), getJSON('data/stats.json'), getJSON('data/zones.geojson'),
@@ -485,7 +487,12 @@ function frame(now) {
 $('#map').style.background = `rgb(${pal.bg.join(',')})`;
 applyLook(daylight(S.t)); renderLegend(S.metric, lookF);
 requestAnimationFrame(frame);
-$('#loading').classList.add('done'); setTimeout(() => $('#loading').remove(), 800);
+const launchBtn = $('#launch'), intro = $('#loading');
+const go = () => { intro.classList.add('done'); setTimeout(() => intro.remove(), 800); removeEventListener('keydown', onKey); };
+const onKey = (e) => { if (e.key === 'Enter' && $('#about').hidden) go(); };
+intro.classList.add('ready'); launchBtn.disabled = false; launchBtn.textContent = 'Launch the experience'; launchBtn.onclick = go; launchBtn.focus();
+addEventListener('keydown', onKey);
+if (/[#&]launch\b/.test(location.hash)) go();
 addEventListener('resize', () => { drawDayCurve(); drawSpark(); });
 window.__raupe = { S, view: () => view, dk, flyTo, rebuild, stats, active: () => active.length };
 })().catch(err => { console.error(err); const m = document.getElementById('loadmsg'); if (m) m.textContent = 'Error: ' + err.message; });
