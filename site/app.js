@@ -612,7 +612,7 @@ const RIDE = (() => {
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     const vp = new WebMercatorViewport({ ...view, width: Math.max(300, innerWidth - 640), height: Math.max(300, innerHeight - 200), pitch: 0, bearing: 0 });
     const b = vp.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 90 });
-    fly(b.longitude, b.latitude, Math.min(b.zoom, maxZoom), 0, 0);
+    fly(b.longitude, b.latitude, Math.min(b.zoom, maxZoom), S.layers.tilt ? 52 : 0, 0);
   }
   function setPoint(which, lon, lat, label, maxM = 700) {
     const q = nearestNode(lon, lat, maxM);
@@ -657,7 +657,11 @@ const RIDE = (() => {
     fly(lon0, lat0, 16, 56, R.heading); R.camAt = performance.now() + 1900;
     sync(); layersDirty = true;
   }
-  function exit() { R.active = false; R.model = null; R.st = null; R.msg = ''; sync(); layersDirty = true; }
+  function exit() {
+    R.active = false; R.model = null; R.st = null; R.msg = ''; sync(); layersDirty = true;
+    // back to a flat, north-up view of the trip (or the 3-D tilt if that layer is on) instead of staying in the chase-cam angle
+    if (R.A && R.B) fitPoints([[R.A.lon, R.A.lat], [R.B.lon, R.B.lat]], 14); else fly(view.longitude, view.latitude, Math.min(view.zoom, 12), S.layers.tilt ? 52 : 0, 0);
+  }
   function replay() { if (!R.model) return; S.t = R.model.tDep; S.tOld = S.t; rebuild(S.t); loadHourKey = -1; R.follow = true; const [lon0, lat0] = onEdge(R.model.hs[0], 0); fly(lon0, lat0, 16, 56, R.heading); R.camAt = performance.now() + 1900; sync(); }
   function overview() { if (!R.model) return; R.follow = false; fitPoints([[R.A.lon, R.A.lat], [R.B.lon, R.B.lat]], 14); sync(); }
 
