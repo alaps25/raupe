@@ -214,7 +214,17 @@ select:focus, input:focus-visible, button:focus-visible { outline: 2px solid var
 }
 #left.riding #card-view, #left.riding #card-layers { display: none; }
 @media (max-width: 700px) {   /* phone: while riding keep only the current step, the race bars and the buttons, so the map stays visible */
-  #left.riding .rsteps li:not(.now), #left.riding .rfine, #left.riding .rhead { display: none; }
+  #left.riding .rsteps li:not(.now), #left.riding .rfine, #left.riding .rhead, #left.riding .rnote { display: none; }
   #left.riding .rsteps { margin-bottom: 8px; }
   body:has(#left.riding) .slidewrap, body:has(#left.riding) .ctl { display: none; }
 }
+
+/* ride card: collapsed until wanted; the right-hand stats get out of the way during a ride */
+#card-ride summary h2::after { content: ''; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: -3px 2px 0 8px; flex: none; transition: transform .2s; }
+#card-ride details[open] summary h2::after { transform: rotate(-135deg); margin-top: 3px; }
+#card-ride summary h2 .sub { margin-left: auto; }
+body.riding #right { display: none; }
+.rnote { margin-top: 8px; font-size: 10.5px; color: var(--muted); } .rnote summary { cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 2px; width: max-content; }
+.rnote summary::-webkit-details-marker { display: none; } .rnote p { margin-top: 5px; line-height: 1.4; }
+#left.riding .rsteps li:not(.now) span { display: none; }
+#left.riding .rsteps { gap: 4px; }

@@ -716,7 +716,7 @@ const RIDE = (() => {
   }
   for (const w of ['A', 'B']) el('ride-in-' + w.toLowerCase()).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); geocode(w, e.target.value); } });
   function sync() {
-    el('ride-setup').hidden = R.active; el('ride-live').hidden = !R.active; el('left').classList.toggle('riding', R.active); if (R.active) el('ride-details').open = true;
+    el('ride-setup').hidden = R.active; el('ride-live').hidden = !R.active; el('left').classList.toggle('riding', R.active); document.body.classList.toggle('riding', R.active); if (R.active) el('ride-details').open = true;
     el('ride-pick-a').classList.toggle('on', R.pick === 'A'); el('ride-pick-b').classList.toggle('on', R.pick === 'B');
     el('ride-pick-a').textContent = R.pick === 'A' ? 'Click the map…' : 'Map'; el('ride-pick-b').textContent = R.pick === 'B' ? 'Click the map…' : 'Map';
     el('ride-a').textContent = R.A ? R.A.label : ''; el('ride-b').textContent = R.B ? R.B.label : '';
@@ -746,7 +746,6 @@ const RIDE = (() => {
   el('ride-pick-b').onclick = () => { R.pick = R.pick === 'B' ? null : 'B'; R.msg = ''; sync(); };
   el('ride-start').onclick = start; el('ride-exit').onclick = exit; el('ride-replay').onclick = replay; el('ride-overview').onclick = overview;
   el('ride-follow').onclick = () => { R.follow = !R.follow; if (R.follow) R.camAt = 0; sync(); };
-  if (innerWidth <= 980) el('ride-details').open = false;
   sync();
   return { R, tick, layers, hud, sync, setPoint, nearestNode, findRoute, plan, start, exit, applyPreset, stationCount: nSt };
 })();
