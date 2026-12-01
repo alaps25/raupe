@@ -241,7 +241,7 @@ let view = { longitude: 13.405, latitude: 52.505, zoom: 10.25, pitch: 0, bearing
 const S = { t: 7.5 * 3600, playing: true, speed: 30, layers: {}, metric: 'none', hover: null, selected: null, tOld: 7.5 * 3600 };
 const dk = new Deck({
   parent: $('#map'), controller: { inertia: 250, keyboard: false }, views: new MapView({ repeat: false }), viewState: view,
-  onViewStateChange: ({ viewState, interactionState: is }) => { if (S.ride && S.ride.active && S.ride.follow && is && (is.isDragging || is.isPanning || is.isRotating)) { S.ride.follow = false; RIDE.sync(); } view = viewState; dk.setProps({ viewState: view }); layersDirty = true; },
+  onViewStateChange: ({ viewState, interactionState: is }) => { if (S.ride && S.ride.active && S.ride.follow && is && (is.isDragging || is.isPanning || is.isRotating) && !is.isZooming) { S.ride.follow = false; RIDE.sync(); } view = viewState; dk.setProps({ viewState: view }); layersDirty = true; },
   layers: [], pickingRadius: 5, useDevicePixels: Math.min(window.devicePixelRatio || 1, 2),
   onHover: onHover, onClick: onClick, getCursor: ({ isDragging, isHovering }) => S.ride && S.ride.pick ? 'crosshair' : isDragging ? 'grabbing' : isHovering ? 'pointer' : 'grab',
 });
