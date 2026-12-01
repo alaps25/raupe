@@ -241,9 +241,9 @@ let view = { longitude: 13.405, latitude: 52.505, zoom: 10.25, pitch: 0, bearing
 const S = { t: 7.5 * 3600, playing: true, speed: 30, layers: {}, metric: 'none', hover: null, selected: null, tOld: 7.5 * 3600 };
 const dk = new Deck({
   parent: $('#map'), controller: { inertia: 250, keyboard: false }, views: new MapView({ repeat: false }), viewState: view,
-  onViewStateChange: ({ viewState }) => { view = viewState; dk.setProps({ viewState: view }); layersDirty = true; },
+  onViewStateChange: ({ viewState, interactionState: is }) => { if (S.ride && S.ride.active && S.ride.follow && is && (is.isDragging || is.isPanning || is.isRotating)) { S.ride.follow = false; RIDE.sync(); } view = viewState; dk.setProps({ viewState: view }); layersDirty = true; },
   layers: [], pickingRadius: 5, useDevicePixels: Math.min(window.devicePixelRatio || 1, 2),
-  onHover: onHover, onClick: onClick, getCursor: ({ isDragging, isHovering }) => isDragging ? 'grabbing' : isHovering ? 'pointer' : 'grab',
+  onHover: onHover, onClick: onClick, getCursor: ({ isDragging, isHovering }) => S.ride && S.ride.pick ? 'crosshair' : isDragging ? 'grabbing' : isHovering ? 'pointer' : 'grab',
 });
 let layersDirty = true, staticLayers = [], pal = palAt(1), lookF = 1;
 const fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif';
@@ -298,7 +298,7 @@ function buildLoad(t) {
     _pathType: 'open', positionFormat: 'XY', widthUnits: 'meters', widthMinPixels: 0.9, widthMaxPixels: 12, capRounded: false, jointRounded: true, pickable: false });
 }
 function buildDynamic() {
-  const D = [];
+  const D = [], RL = RIDE.layers(); D.push(...RL.lo);
   if (S.layers.stations) D.push(new ScatterplotLayer({ id: 'stations', data: stations, getPosition: d => [d.lon, d.lat], getRadius: d => 55 + Math.sqrt(d.n) * 1.4, radiusUnits: 'meters', radiusMinPixels: 3, radiusMaxPixels: 22,
     stroked: true, filled: false, getLineColor: [...pal.station, 235], lineWidthUnits: 'pixels', getLineWidth: 1.3, pickable: true, updateTriggers: { getLineColor: [Math.round(lookF * 30)] } }));
   if (S.layers.pods) {
@@ -319,6 +319,7 @@ function buildDynamic() {
     if (z < 11.1) D.push(new TextLayer({ ...common, id: 'lbl-bez', data: bezirkLabels, getPosition: d => d.p, getText: d => d.name.toUpperCase(), getSize: 12.5, characterSet: 'auto' }));
     if (z >= 11.1) D.push(new TextLayer({ ...common, id: 'lbl-zone', data: zoneLabels, getPosition: d => d.p, getText: d => d.name, getSize: z > 12.6 ? 13 : 11, characterSet: 'auto', fontWeight: 600, getColor: [...pal.text, z > 12.2 ? 230 : 170] }));
   }
+  D.push(...RL.hi);
   return D;
 }
 function refreshLayers() {
@@ -345,6 +346,7 @@ function onHover(info) {
 }
 function onClick(info) {
   const id = info.layer && info.layer.id;
+  if (S.ride && S.ride.pick && info.coordinate) { RIDE.setPoint(S.ride.pick, info.coordinate[0], info.coordinate[1]); return; }
   if (id === 'zones-fill' && info.object) { const zi = info.object.properties.idx; S.selected = S.selected === zi ? null : zi; layersDirty = true; showZone(S.selected != null ? S.selected : S.hover); }
   else if (!info.object) { S.selected = null; layersDirty = true; showZone(S.hover); }
 }
@@ -459,6 +461,281 @@ function drawDayCurve() {
   x.fillStyle = cssVar('--accent'); x.globalAlpha = .30; x.fill();
 }
 
+/* ------------------------------------------------------------------ RIDE ALONG: follow one module from A to B and race a car
+ * Routes on the same street graph and with the same rules as the simulation (arterials preferred, a caterpillar only where an
+ * arterial run of >= 900 m starts at a swap station). The guest module is added to the model; the chain it joins is a plausible
+ * size for that hour (estimate), not a recorded convoy. The car is the report's assumption: TomTom pace + 4 min parking search. */
+const RIDE = (() => {
+  const MIN_RUN = city.params.min_run_m, PICKUP = 120, PARK = 240;
+  const CAR_PACE = { am: 3.158, pm: 3.468, avg: 2.898 };          // min per km, TomTom Traffic Index Berlin (same numbers as the report)
+  const NN = g.adj_start.length - 1;
+  const nLon = new Float64Array(NN), nLat = new Float64Array(NN);
+  for (let e = 0; e < E; e++) { const i0 = g.geom_off[e], i1 = g.geom_off[e + 1] - 1; nLon[g.eu[e]] = g.gx[i0] * 1e-6; nLat[g.eu[e]] = g.gy[i0] * 1e-6; nLon[g.ev[e]] = g.gx[i1] * 1e-6; nLat[g.ev[e]] = g.gy[i1] * 1e-6; }
+  const CX = 300, CY = 500, grid = new Map();
+  for (let n = 0; n < NN; n++) { const k = Math.floor(nLon[n] * CX) * 100000 + Math.floor(nLat[n] * CY); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(n); }
+  const mdist = (lo0, la0, lo1, la1) => Math.hypot((lo1 - lo0) * M_LON, (la1 - la0) * M_LAT);
+  function nearestNode(lon, lat, maxM) {
+    const cx = Math.floor(lon * CX), cy = Math.floor(lat * CY); let best = -1, bd = Infinity;
+    for (let r = 0; r <= 8; r++) {
+      for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const a = grid.get((cx + dx) * 100000 + cy + dy); if (!a) continue;
+        for (const n of a) { const d = mdist(lon, lat, nLon[n], nLat[n]); if (d < bd) { bd = d; best = n; } }
+      }
+      if (best >= 0 && bd <= r * 200) break;
+    }
+    return best >= 0 && bd <= maxM ? { n: best, d: bd } : null;
+  }
+  const stationNode = new Uint8Array(NN); let nSt = 0;
+  for (const s of stations) { const q = nearestNode(s.lon, s.lat, 30); if (q) { stationNode[q.n] = 1; nSt++; } }
+
+  const hsrcN = (h) => (h & 1) ? g.ev[h >> 1] : g.eu[h >> 1], hdstN = (h) => (h & 1) ? g.eu[h >> 1] : g.ev[h >> 1];
+  function onEdge(h, f) {                               // [lon, lat, dirEast, dirNorth] at fraction f of half-edge h (direction of travel)
+    const e = h >> 1, rev = h & 1, s = rev ? 1 - f : f;
+    let k0 = g.geom_off[e]; const k1 = g.geom_off[e + 1] - 1;
+    while (k0 + 1 < k1 && g.gfrac[k0 + 1] < s) k0++;
+    const f0 = g.gfrac[k0], f1 = g.gfrac[k0 + 1], w = f1 > f0 ? clamp((s - f0) / (f1 - f0), 0, 1) : 0;
+    const x0 = g.gx[k0], y0 = g.gy[k0], x1 = g.gx[k0 + 1], y1 = g.gy[k0 + 1];
+    let dx = (x1 - x0) * 1e-6 * M_LON, dy = (y1 - y0) * 1e-6 * M_LAT; if (rev) { dx = -dx; dy = -dy; }
+    const dl = Math.hypot(dx, dy) || 1;
+    return [(x0 + (x1 - x0) * w) * 1e-6, (y0 + (y1 - y0) * w) * 1e-6, dx / dl, dy / dl];
+  }
+
+  /* ---- A* on the simulation's own routing cost (modules prefer arterials: convoys + green wave) ---- */
+  const rc = new Float32Array(E); for (let e = 0; e < E; e++) rc[e] = g.ecls[e] >= 4 ? g.tc[e] * 1.05 + 1 : g.ts[e];
+  const lenCost = new Float32Array(E); for (let e = 0; e < E; e++) lenCost[e] = g.elen[e];
+  function findRoute(o, d, cost = rc, vmax = 80 / 3.6) {
+    const gs = new Float32Array(NN).fill(Infinity), prev = new Int32Array(NN).fill(-1), done = new Uint8Array(NN);
+    const hf = [], hn = [];
+    const push = (f, n) => { let i = hf.length; hf.push(f); hn.push(n); while (i > 0) { const p = (i - 1) >> 1; if (hf[p] <= f) break; hf[i] = hf[p]; hn[i] = hn[p]; i = p; } hf[i] = f; hn[i] = n; };
+    const pop = () => { const n0 = hn[0], fl = hf.pop(), nl = hn.pop(), L = hf.length; if (L) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= L) break; if (c + 1 < L && hf[c + 1] < hf[c]) c++; if (hf[c] >= fl) break; hf[i] = hf[c]; hn[i] = hn[c]; i = c; } hf[i] = fl; hn[i] = nl; } return n0; };
+    const hh = (n) => mdist(nLon[n], nLat[n], nLon[d], nLat[d]) / vmax;
+    gs[o] = 0; push(hh(o), o);
+    while (hf.length) {
+      const u = pop(); if (done[u]) continue; done[u] = 1; if (u === d) break;
+      for (let k = g.adj_start[u], k1 = g.adj_start[u + 1]; k < k1; k++) {
+        const h = g.adj[k], e = h >> 1, v = (h & 1) ? g.eu[e] : g.ev[e]; if (done[v]) continue;
+        const ng = gs[u] + cost[e]; if (ng < gs[v]) { gs[v] = ng; prev[v] = h; push(ng + hh(v), v); }
+      }
+    }
+    if (!done[d]) return null;
+    const hs = []; for (let n = d; n !== o;) { const h = prev[n]; hs.push(h); n = hsrcN(h); }
+    return hs.reverse();
+  }
+  // same rule as pipeline/05: the arterial run with the most length left after its first swap station, if >= 900 m
+  function findDock(hs) {
+    const n = hs.length, cl = new Float64Array(n + 1); for (let j = 0; j < n; j++) cl[j + 1] = cl[j] + g.elen[hs[j] >> 1];
+    let best = null, j = 0;
+    while (j < n) {
+      if (g.ecls[hs[j] >> 1] < 4) { j++; continue; }
+      const s = j; while (j < n && g.ecls[hs[j] >> 1] >= 4) j++;
+      if (cl[j] - cl[s] < MIN_RUN) continue;
+      let aa = -1; for (let q = s; q < j; q++) if (stationNode[hsrcN(hs[q])]) { aa = q; break; }
+      if (aa < 0) continue; const rem = cl[j] - cl[aa];
+      if (rem >= MIN_RUN && (!best || rem > best.rem)) best = { a: aa, b: j, rem };
+    }
+    return best;
+  }
+
+  /* ---- trip model: times in seconds since the module was summoned ---- */
+  function plan(hs, tDep, carHs) {
+    const n = hs.length, dock = findDock(hs), act = city.active_5min;
+    const ratio = clamp(act[Math.floor(tDep / 300) % act.length] / Math.max(...act), 0, 1);       // how busy the city is now (0..1)
+    const size = dock ? clamp(Math.round(2 + 14 * Math.pow(ratio, 0.8)), 2, 20) : 1;                   // estimate: caterpillar size at full density
+    const wait = dock ? Math.round(clamp(115 - 95 * ratio, 20, 120)) : 0;                               // estimate: full -> leaves at once, quiet -> 120 s cap
+    const Ts = new Float64Array(n), durs = new Float64Array(n), km0 = new Float64Array(n + 1);
+    let t = PICKUP, tArr = 0, tDepart = 0;
+    for (let j = 0; j < n; j++) {
+      const e = hs[j] >> 1;
+      if (dock && j === dock.a) { tArr = t; t += wait; tDepart = t; }
+      Ts[j] = t; durs[j] = (dock && j >= dock.a && j < dock.b) ? g.tc[e] : g.ts[e]; t += durs[j]; km0[j + 1] = km0[j] + g.elen[e] / 1000;
+    }
+    const tEnd = t, km = km0[n];
+    const hr = Math.floor(tDep / 3600) % 24, rush = (hr >= 7 && hr < 9) ? 'am' : (hr >= 16 && hr < 18) ? 'pm' : 'avg', pace = CAR_PACE[rush];
+    carHs = carHs || hs;                                      // the car takes its own, shortest-distance route (conservative: no detours for the car)
+    const nC = carHs.length, vCar = 1000 / (pace * 60), TsCar = new Float64Array(nC), dCar = new Float64Array(nC); let tcar = 0, kmCar = 0;
+    for (let j = 0; j < nC; j++) { const e = carHs[j] >> 1; TsCar[j] = tcar; dCar[j] = g.elen[e] / vCar; tcar += dCar[j]; kmCar += g.elen[e] / 1000; }
+    // the other modules in the caterpillar: they carry straight on at the end of the shared stretch while the guest, at the tail, peels off
+    let chain = null, tConvEnd = tEnd;
+    if (dock) {
+      tConvEnd = Ts[dock.b - 1] + durs[dock.b - 1];
+      if (size > 1) {
+        const hsC = hs.slice(dock.a, dock.b); let cur = hs[dock.b - 1], extra = 0;
+        for (let q = 0; q < 6 && extra < 1500; q++) {
+          const [, , hx, hy] = onEdge(cur, 1), node = hdstN(cur); let bestH = -1, bd = -2;
+          for (let k = g.adj_start[node]; k < g.adj_start[node + 1]; k++) {
+            const h = g.adj[k]; if (h === (cur ^ 1) || (q === 0 && dock.b < n && h === hs[dock.b]) || g.ecls[h >> 1] < 4) continue;
+            const [, , cx, cy] = onEdge(h, 0), dot = hx * cx + hy * cy; if (dot > bd) { bd = dot; bestH = h; }
+          }
+          if (bestH < 0 || bd < 0.2) break; hsC.push(bestH); cur = bestH; extra += g.elen[bestH >> 1];
+        }
+        const TsC = new Float64Array(hsC.length), dC = new Float64Array(hsC.length); let tc2 = tDepart;
+        for (let j = 0; j < hsC.length; j++) { TsC[j] = tc2; dC[j] = g.tc[hsC[j] >> 1]; tc2 += dC[j]; }
+        chain = { hs: hsC, Ts: TsC, durs: dC, tEnd: tc2 };
+      }
+    }
+    const kmPre = dock ? km0[dock.a] : 0, kmConv = dock ? km0[dock.b] - km0[dock.a] : 0, kmPost = km - kmPre - kmConv;
+    const steps = [{ label: 'Your module arrives at the door', sub: 'summoned, about 2 min', t0: 0, t1: PICKUP }];
+    if (dock) steps.push(
+      { label: 'Solo to the swap station', sub: `${kmPre.toFixed(1)} km on local streets`, t0: PICKUP, t1: tArr },
+      { label: `Couple into a caterpillar of ${size}`, sub: `wait ≈ ${wait} s at the station`, t0: tArr, t1: tDepart },
+      { label: 'Ride in the caterpillar', sub: `${kmConv.toFixed(1)} km at ${Math.round(kmConv / ((tConvEnd - tDepart) / 3600))} km/h`, t0: tDepart, t1: tConvEnd },
+      { label: kmPost > 0.05 ? 'Peel off the tail, solo to the door' : 'Arrive', sub: kmPost > 0.05 ? `${kmPost.toFixed(1)} km` : '', t0: tConvEnd, t1: tEnd });
+    else steps.push({ label: 'Solo, door to door', sub: 'a short hop: no arterial stretch long enough to couple', t0: PICKUP, t1: tEnd });
+    return { hs, carHs, kmCar, dock, size, wait, Ts, durs, tEnd, tArr, tDepart, tConvEnd, km, tDep, rush, pace, TsCar, dCar, carDrive: tcar, carTotal: tcar + PARK, chain, steps };
+  }
+  function locate(hs, Ts, durs, tt) {
+    const n = hs.length; let lo = 0, hi = n - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (Ts[m] <= tt) lo = m; else hi = m - 1; }
+    const f0 = (tt - Ts[lo]) / durs[lo], [lon, lat, dx, dy] = onEdge(hs[lo], clamp(f0, 0, 1));
+    return { lon, lat, dx, dy, waiting: f0 >= 1 && lo + 1 < n && Ts[lo + 1] > tt, end: f0 >= 1 && lo === n - 1 };
+  }
+  function stateAt(m, rel) {
+    const me = locate(m.hs, m.Ts, m.durs, rel), car = locate(m.carHs, m.TsCar, m.dCar, rel), mates = [];
+    if (m.chain) for (let r = 0; r < m.size - 1; r++) {
+      const appear = m.tDepart - m.wait + ((r + 1) / m.size) * m.wait * 0.85; if (rel < appear) continue;
+      const tt = Math.max(rel, m.tDepart) + (m.size - 1 - r) * GAP; if (tt >= m.chain.tEnd) continue;
+      const p = locate(m.chain.hs, m.chain.Ts, m.chain.durs, tt); p.queue = rel < m.tDepart; mates.push(p);
+    }
+    return { me, car, mates, rel };
+  }
+
+  /* ---- state, camera, layers ---- */
+  const R = S.ride = { A: null, B: null, pick: null, active: false, follow: true, camAt: 0, model: null, st: null, heading: 0, msg: '' };
+  const el = (id) => document.getElementById(id);
+  const mmss = (s) => `${Math.floor(Math.max(0, s) / 60)}:${pad2(Math.floor(Math.max(0, s) % 60))}`;
+  const mins = (s) => s < 90 ? Math.round(s) + ' s' : Math.round(s / 60) + ' min';
+  const relNow = () => ((S.t - R.model.tDep + 43200) % 86400 + 86400) % 86400 - 43200;
+
+  function fly(lon, lat, zoom, pitch, bearing) { view = { ...view, longitude: lon, latitude: lat, zoom, pitch, bearing, transitionDuration: 1700, transitionInterpolator: new FlyToInterpolator({ speed: 1.5 }) }; dk.setProps({ viewState: view }); }
+  function fitPoints(pts, maxZoom) {
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const vp = new WebMercatorViewport({ ...view, width: Math.max(300, innerWidth - 640), height: Math.max(300, innerHeight - 200), pitch: 0, bearing: 0 });
+    const b = vp.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 90 });
+    fly(b.longitude, b.latitude, Math.min(b.zoom, maxZoom), 0, 0);
+  }
+  function setPoint(which, lon, lat) {
+    const q = nearestNode(lon, lat, 700);
+    if (!q) { R.msg = 'That spot is outside Berlin\'s street network. Pick somewhere inside the city.'; sync(); return false; }
+    R[which] = { n: q.n, lon: nLon[q.n], lat: nLat[q.n] }; R.pick = null; R.msg = '';
+    if (R.A && R.B) fitPoints([[R.A.lon, R.A.lat], [R.B.lon, R.B.lat]], 14);
+    sync(); layersDirty = true; return true;
+  }
+  const PRESETS = [
+    ['Kreuzberg → Spandau', [13.4208, 52.4971], [13.2000, 52.5350]],
+    ['Pankow → Neukölln', [13.4040, 52.5690], [13.4400, 52.4800]],
+    ['Marzahn → Charlottenburg', [13.5650, 52.5430], [13.3100, 52.5080]],
+    ['Tegel → Treptow', [13.2900, 52.5880], [13.4700, 52.4900]],
+    ['Prenzlauer Berg → Mitte (a short hop)', [13.4250, 52.5400], [13.4132, 52.5219]],
+  ];
+  function applyPreset(v) {
+    let a, b;
+    if (v === 'random') {
+      for (let k = 0; k < 40; k++) { const i = Math.floor(Math.random() * zCent.length), j = Math.floor(Math.random() * zCent.length); a = zCent[i]; b = zCent[j]; if (mdist(a[0], a[1], b[0], b[1]) > 6000) break; }
+    } else { const p = PRESETS[+v]; if (!p) return; a = p[1]; b = p[2]; }
+    const qa = nearestNode(a[0], a[1], 900), qb = nearestNode(b[0], b[1], 900); if (!qa || !qb) return;
+    R.A = { n: qa.n, lon: nLon[qa.n], lat: nLat[qa.n] }; R.B = { n: qb.n, lon: nLon[qb.n], lat: nLat[qb.n] }; R.pick = null; R.msg = '';
+    fitPoints([[R.A.lon, R.A.lat], [R.B.lon, R.B.lat]], 14); sync(); layersDirty = true;
+  }
+  function start() {
+    if (!R.A || !R.B) return;
+    if (R.A.n === R.B.n || mdist(R.A.lon, R.A.lat, R.B.lon, R.B.lat) < 150) { R.msg = 'A and B are almost the same spot. Pick two places further apart.'; sync(); return; }
+    const hs = findRoute(R.A.n, R.B.n); if (!hs) { R.msg = 'No route between these two points on the street network.'; sync(); return; }
+    const carHs = findRoute(R.A.n, R.B.n, lenCost, 1) || hs; const m = plan(hs, S.t, carHs); R.model = m; R.active = true; R.follow = true; R.msg = '';
+    const path = []; const segOf = (j) => (m.dock && j >= m.dock.a && j < m.dock.b) ? 1 : 0; let seg = null;
+    for (let j = 0; j < hs.length; j++) {
+      const e = hs[j] >> 1, rev = hs[j] & 1, c = segOf(j);
+      if (!seg || seg.c !== c) { const last = seg ? seg.path[seg.path.length - 1] : null; seg = { c, path: last ? [last] : [] }; path.push(seg); }
+      const i0 = g.geom_off[e], i1 = g.geom_off[e + 1];
+      for (let q = 0; q < i1 - i0; q++) { const i = rev ? i1 - 1 - q : i0 + q; seg.path.push([g.gx[i] * 1e-6, g.gy[i] * 1e-6]); }
+    }
+    m.segs = path; m.carPath = []; for (const h of carHs) { const e = h >> 1, rev = h & 1, i0 = g.geom_off[e], i1 = g.geom_off[e + 1]; for (let q = 0; q < i1 - i0; q++) { const i = rev ? i1 - 1 - q : i0 + q; m.carPath.push([g.gx[i] * 1e-6, g.gy[i] * 1e-6]); } }
+    const [lon0, lat0, dx0, dy0] = onEdge(hs[0], 0); R.heading = Math.atan2(dx0, dy0) * 180 / Math.PI;
+    if (S.speed > 60) { S.speed = 30; $('#speed').value = '30'; }
+    if (!S.playing) togglePlay();
+    fly(lon0, lat0, 16, 56, R.heading); R.camAt = performance.now() + 1900;
+    sync(); layersDirty = true;
+  }
+  function exit() { R.active = false; R.model = null; R.st = null; R.msg = ''; sync(); layersDirty = true; }
+  function replay() { if (!R.model) return; S.t = R.model.tDep; S.tOld = S.t; rebuild(S.t); loadHourKey = -1; R.follow = true; const [lon0, lat0] = onEdge(R.model.hs[0], 0); fly(lon0, lat0, 16, 56, R.heading); R.camAt = performance.now() + 1900; sync(); }
+  function overview() { if (!R.model) return; R.follow = false; fitPoints([[R.A.lon, R.A.lat], [R.B.lon, R.B.lat]], 14); sync(); }
+
+  function tick(dt, now) {
+    if (!R.active || !R.model) return;
+    const st = stateAt(R.model, relNow()); R.st = st;
+    if (!st.me.waiting && (Math.abs(st.me.dx) + Math.abs(st.me.dy)) > 0) { const h = Math.atan2(st.me.dx, st.me.dy) * 180 / Math.PI; R.heading = h; }
+    if (R.follow && now > R.camAt) {
+      const k = 1 - Math.exp(-dt * 3.2), db = ((R.heading - view.bearing + 540) % 360) - 180;
+      const { transitionInterpolator, transitionDuration, ...rest } = view;
+      view = { ...rest, longitude: lerp(view.longitude, st.me.lon, k), latitude: lerp(view.latitude, st.me.lat, k), bearing: view.bearing + db * (1 - Math.exp(-dt * 1.8)), pitch: lerp(view.pitch, 56, k * 0.5) };
+      dk.setProps({ viewState: view }); layersDirty = true;
+    }
+  }
+  const CAR_C = [255, 64, 129];
+  function layers() {
+    if (!R.active || !R.model || !R.st) return { lo: [], hi: [] };
+    const m = R.model, st = R.st, key = Math.round(lookF * 30), out = [], lo = out, pulse = 1 + 0.18 * Math.sin(performance.now() / 260);
+    const podPath = (p) => [[p.lon, p.lat], [p.lon - p.dx * POD_LEN * 1.6 / M_LON, p.lat - p.dy * POD_LEN * 1.6 / M_LAT]];
+    out.push(new PathLayer({ id: 'ride-casing', data: m.segs, getPath: d => d.path, getColor: [8, 10, 18, 110], getWidth: 8, widthUnits: 'meters', widthMinPixels: 5, capRounded: true, jointRounded: true, parameters: { depthTest: false } }));
+    if (m.carHs !== m.hs) out.push(new PathLayer({ id: 'ride-carroute', data: [{ path: m.carPath }], getPath: d => d.path, getColor: [255, 64, 129, 150], getWidth: 3, widthUnits: 'meters', widthMinPixels: 2, capRounded: true, parameters: { depthTest: false } }));
+    out.push(new PathLayer({ id: 'ride-route', data: m.segs, getPath: d => d.path, getColor: d => [...(d.c ? pal.convoy : pal.single), 120], getWidth: 4, widthUnits: 'meters', widthMinPixels: 3, capRounded: true, jointRounded: true, parameters: { depthTest: false }, updateTriggers: { getColor: [key] } }));
+    const marks = [{ p: [R.A.lon, R.A.lat], t: 'A', c: [90, 222, 170] }, { p: [R.B.lon, R.B.lat], t: 'B', c: [255, 120, 90] }];
+    out.push(new ScatterplotLayer({ id: 'ride-marks', data: marks, getPosition: d => d.p, getRadius: 12, radiusUnits: 'pixels', getFillColor: d => d.c, stroked: true, getLineColor: [255, 255, 255, 255], lineWidthUnits: 'pixels', getLineWidth: 2, parameters: { depthTest: false } }));
+    if (m.dock) { const [dl, dla] = onEdge(m.hs[m.dock.a], 0); out.push(new ScatterplotLayer({ id: 'ride-dock', data: [{ p: [dl, dla] }], getPosition: d => d.p, getRadius: 15, radiusUnits: 'pixels', filled: false, stroked: true, getLineColor: [...pal.convoy, 255], lineWidthUnits: 'pixels', getLineWidth: 3, parameters: { depthTest: false } })); }
+    const hi = [];
+    const mates = st.mates.map(p => ({ path: podPath(p), c: p.queue ? [...pal.waitc, 255] : [...pal.convoy, 255] }));
+    hi.push(new PathLayer({ id: 'ride-mates-bg', data: mates, getPath: d => d.path, getColor: [8, 10, 18, 230], getWidth: 3.6, widthUnits: 'meters', widthMinPixels: 8, capRounded: true, parameters: { depthTest: false } }));
+    hi.push(new PathLayer({ id: 'ride-mates', data: mates, getPath: d => d.path, getColor: d => d.c, getWidth: 2.6, widthUnits: 'meters', widthMinPixels: 6, capRounded: true, parameters: { depthTest: false } }));
+    hi.push(new PathLayer({ id: 'ride-me-bg', data: [{ path: podPath(st.me) }], getPath: d => d.path, getColor: [8, 10, 18, 240], getWidth: 4.2, widthUnits: 'meters', widthMinPixels: 10, capRounded: true, parameters: { depthTest: false } }));
+    hi.push(new PathLayer({ id: 'ride-me', data: [{ path: podPath(st.me) }], getPath: d => d.path, getColor: [255, 255, 255, 255], getWidth: 3, widthUnits: 'meters', widthMinPixels: 7, capRounded: true, parameters: { depthTest: false } }));
+    hi.push(new ScatterplotLayer({ id: 'ride-ring', data: [{ p: [st.me.lon, st.me.lat] }], getPosition: d => d.p, getRadius: 17 * pulse, radiusUnits: 'pixels', filled: false, stroked: true, getLineColor: [...(m.dock && st.rel >= m.tDepart && st.rel < m.tConvEnd ? pal.convoy : pal.single), 255], lineWidthUnits: 'pixels', getLineWidth: 2.5, parameters: { depthTest: false } }));
+    hi.push(new ScatterplotLayer({ id: 'ride-car', data: [{ p: [st.car.lon, st.car.lat] }], getPosition: d => d.p, getRadius: 7, radiusUnits: 'pixels', getFillColor: CAR_C, stroked: true, getLineColor: [255, 255, 255, 255], lineWidthUnits: 'pixels', getLineWidth: 2, parameters: { depthTest: false } }));
+    const lab = [{ p: [R.A.lon, R.A.lat], t: 'A', o: [0, 0], c: [10, 12, 20, 255] }, { p: [R.B.lon, R.B.lat], t: 'B', o: [0, 0], c: [10, 12, 20, 255] },
+      { p: [st.me.lon, st.me.lat], t: 'YOU', o: [0, -30], c: [...pal.text, 255] }, { p: [st.car.lon, st.car.lat], t: 'CAR', o: [0, -19], c: [...CAR_C, 255] }];
+    hi.push(new TextLayer({ id: 'ride-labels', data: lab, getPosition: d => d.p, getText: d => d.t, getColor: d => d.c, getSize: d => d.t.length === 1 ? 13 : 11.5, fontFamily, fontWeight: 750, getPixelOffset: d => d.o, getTextAnchor: 'middle', getAlignmentBaseline: 'center',
+      outlineWidth: 3, outlineColor: [...pal.textHalo, 235], fontSettings: { sdf: true, buffer: 8 }, characterSet: 'auto', parameters: { depthTest: false }, updateTriggers: { getColor: [key], outlineColor: [key] } }));
+    return { lo, hi };
+  }
+
+  /* ---- panel ---- */
+  const fmtPt = (p) => p ? `${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}` : 'not set';
+  function sync() {
+    el('ride-setup').hidden = R.active; el('ride-live').hidden = !R.active; el('left').classList.toggle('riding', R.active); if (R.active) el('ride-details').open = true;
+    el('ride-pick-a').classList.toggle('on', R.pick === 'A'); el('ride-pick-b').classList.toggle('on', R.pick === 'B');
+    el('ride-pick-a').textContent = R.pick === 'A' ? 'Click the map…' : R.A ? 'Move A' : 'Pick A on map';
+    el('ride-pick-b').textContent = R.pick === 'B' ? 'Click the map…' : R.B ? 'Move B' : 'Pick B on map';
+    el('ride-a').textContent = fmtPt(R.A); el('ride-b').textContent = fmtPt(R.B);
+    el('ride-start').disabled = !(R.A && R.B); el('ride-msg').textContent = R.msg; el('ride-msg').hidden = !R.msg;
+    el('ride-follow').classList.toggle('on', R.follow); el('ride-follow').textContent = R.follow ? 'Following' : 'Follow';
+  }
+  function hud() {
+    if (!R.active || !R.model || !R.st) return;
+    const m = R.model, rel = R.st.rel, done = rel >= Math.max(m.tEnd, m.carTotal);
+    el('ride-head').innerHTML = `<b>${m.km.toFixed(1)} km</b> · departs ${clockStr(m.tDep)} · ${m.rush === 'avg' ? 'average traffic' : 'rush hour'}`;
+    el('ride-steps').innerHTML = m.steps.map((s) => { const cls = rel >= s.t1 ? 'done' : rel >= s.t0 ? 'now' : '';
+      return `<li class="${cls}"><i></i><div><b>${s.label}</b>${s.sub ? `<span>${s.sub}</span>` : ''}</div><em>${rel >= s.t0 && rel < s.t1 ? mmss(s.t1 - rel) : mins(s.t1 - s.t0)}</em></li>`; }).join('');
+    const pm = clamp(rel / m.tEnd, 0, 1), pc = clamp(rel / m.carTotal, 0, 1);
+    const carState = rel < m.carDrive ? 'driving' : rel < m.carTotal ? 'searching for a parking space…' : 'parked';
+    el('ride-bars').innerHTML = `
+      <div class="rbar"><div class="rl"><span><i class="sw" style="background:var(--accent2)"></i>RAUPE</span><b>${rel >= m.tEnd ? 'arrived · ' : ''}${mmss(Math.min(rel, m.tEnd))} / ${mins(m.tEnd)}</b></div><div class="tr"><div style="width:${pm * 100}%;background:var(--accent2)"></div></div></div>
+      <div class="rbar"><div class="rl"><span><i class="sw" style="background:#ff4081"></i>Car today <small>${carState}</small></span><b>${mmss(Math.min(rel, m.carTotal))} / ${mins(m.carTotal)}</b></div><div class="tr"><div style="width:${pc * 100}%;background:#ff4081"></div></div></div>`;
+    const diff = m.carTotal - m.tEnd;
+    el('ride-result').hidden = !done;
+    if (done) el('ride-result').innerHTML = diff >= 0
+      ? `<b>RAUPE is ${Math.max(1, Math.round(diff / 60))} min faster</b> on this trip: ${mins(m.tEnd)} against ${mins(m.carTotal)} by car (${m.kmCar.toFixed(1)} km by the shortest route, ${mins(m.carDrive)} driving at ${m.pace.toFixed(1)} min/km, plus ${PARK / 60} min to find a space).`
+      : `<b>The car is ${Math.max(1, Math.round(-diff / 60))} min quicker</b> here: ${mins(m.carTotal)} against ${mins(m.tEnd)} by RAUPE. Short hops are where cars hold up best; the <a href="report.html" target="_blank" rel="noopener">report</a> lists where RAUPE does not win.`;
+  }
+  el('ride-preset').innerHTML = '<option value="">Try a trip…</option>' + PRESETS.map((p, i) => `<option value="${i}">${p[0]}</option>`).join('') + '<option value="random">Surprise me</option>';
+  el('ride-preset').onchange = (e) => { if (e.target.value !== '') applyPreset(e.target.value); e.target.value = ''; };
+  el('ride-pick-a').onclick = () => { R.pick = R.pick === 'A' ? null : 'A'; R.msg = ''; sync(); };
+  el('ride-pick-b').onclick = () => { R.pick = R.pick === 'B' ? null : 'B'; R.msg = ''; sync(); };
+  el('ride-start').onclick = start; el('ride-exit').onclick = exit; el('ride-replay').onclick = replay; el('ride-overview').onclick = overview;
+  el('ride-follow').onclick = () => { R.follow = !R.follow; if (R.follow) R.camAt = 0; sync(); };
+  if (innerWidth <= 980) el('ride-details').open = false;
+  sync();
+  return { R, tick, layers, hud, sync, setPoint, nearestNode, findRoute, plan, start, exit, applyPreset, stationCount: nSt };
+})();
+
 /* ------------------------------------------------------------------ main loop */
 const kAct = $('#k-active'), kConv = $('#k-conv'), kWait = $('#k-wait'), kNcv = $('#k-ncv'), clockEl = $('#clock'), partEl = $('#daypart');
 let last = performance.now(), hudT = 0, shownAct = 0, firstFrame = true;
@@ -474,13 +751,13 @@ function frame(now) {
   if (S.playing) { S.t += dt * S.speed; if (S.t >= 86400) { S.t -= 86400; rebuild(S.t); S.tOld = S.t; } }
   if (firstFrame) { rebuild(S.t); firstFrame = false; S.tOld = S.t; }
   advance(S.t, S.tOld); S.tOld = S.t;
-  applyLook(daylight(S.t));
+  applyLook(daylight(S.t)); RIDE.tick(dt, now);
   placePods(S.t); buildLoad(S.t); refreshLayers();
   if (now - hudT > 120) {
     hudT = now; slider.value = Math.floor(S.t); if (document.activeElement !== timePick) timePick.value = `${pad2(Math.floor(S.t / 3600) % 24)}:${pad2(Math.floor(S.t / 60) % 60)}`; clockEl.textContent = clockStr(S.t); partEl.textContent = daypart(S.t);
     const act = (nS + nC + nW) * SF; shownAct += (act - shownAct) * 0.5; kAct.textContent = fmt(shownAct);
     kConv.textContent = fmt(nC * SF); kWait.textContent = fmt(nW * SF); kNcv.textContent = fmt(convSet.size * SF);
-    drawSpark(); const zi = S.selected != null ? S.selected : S.hover; if (zi != null && $('#zspark')) drawZoneSpark(zones[zi]);
+    RIDE.hud(); drawSpark(); const zi = S.selected != null ? S.selected : S.hover; if (zi != null && $('#zspark')) drawZoneSpark(zones[zi]);
   }
   requestAnimationFrame(frame);
 }
@@ -494,5 +771,5 @@ intro.classList.add('ready'); launchBtn.disabled = false; launchBtn.textContent 
 addEventListener('keydown', onKey);
 if (/[#&]launch\b/.test(location.hash)) go();
 addEventListener('resize', () => { drawDayCurve(); drawSpark(); });
-window.__raupe = { S, view: () => view, dk, flyTo, rebuild, stats, active: () => active.length };
+window.__raupe = { ride: RIDE, S, view: () => view, dk, flyTo, rebuild, stats, active: () => active.length };
 })().catch(err => { console.error(err); const m = document.getElementById('loadmsg'); if (m) m.textContent = 'Error: ' + err.message; });

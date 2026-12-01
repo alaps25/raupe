@@ -170,3 +170,49 @@ select:focus, input:focus-visible, button:focus-visible { outline: 2px solid var
 
 #attrib { position: fixed; z-index: 4; left: 0; right: 0; bottom: 1px; text-align: center; font-size: 9.5px; line-height: 12px; color: var(--muted); opacity: .8; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
 #attrib a { color: inherit; pointer-events: auto; }
+
+/* ---------------------------------------------------------------- ride along */
+[hidden] { display: none !important; }
+#card-ride summary { list-style: none; cursor: pointer; } #card-ride summary::-webkit-details-marker { display: none; }
+#card-ride summary h2 { margin-bottom: 0; } #card-ride details[open] summary h2 { margin-bottom: 8px; }
+.rintro { font-size: 12px; margin-bottom: 9px; line-height: 1.4; }
+.rpts { display: grid; gap: 8px; margin: 10px 0; }
+.rpts > div { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 8px; }
+.rpts b { font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); }
+.pill.on { background: var(--accent); color: #17120a; border-color: transparent; }
+:root[data-look="day"] .pill.on { color: #fff; }
+.rbtn { width: 100%; padding: 9px 12px; border-radius: 11px; border: 0; background: var(--accent); color: #17120a; font-weight: 700; font-size: 13px; }
+:root[data-look="day"] .rbtn { color: #fff; }
+.rbtn:disabled { background: var(--chip); color: var(--muted); cursor: default; }
+.rmsg { margin-top: 8px; font-size: 11.5px; color: var(--warn); }
+.rfine { font-size: 10.5px; margin-top: 8px; line-height: 1.35; }
+.rhead { font-size: 12px; color: var(--muted); margin-bottom: 8px; } .rhead b { color: var(--text); }
+.rsteps { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.rsteps li { display: grid; grid-template-columns: 12px 1fr auto; gap: 9px; align-items: start; opacity: .5; }
+.rsteps li.now, .rsteps li.done { opacity: 1; }
+.rsteps li i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--muted); margin-top: 4px; }
+.rsteps li.now i { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 3px rgba(255,184,64,.25); }
+.rsteps li.done i { border-color: var(--good); background: var(--good); }
+.rsteps b { display: block; font-size: 12px; font-weight: 600; } .rsteps span { display: block; font-size: 10.5px; color: var(--muted); }
+.rsteps em { font-style: normal; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rbar { margin-bottom: 8px; } .rbar .rl { display: flex; justify-content: space-between; align-items: baseline; font-size: 11.5px; margin-bottom: 3px; }
+.rbar .rl small { color: var(--muted); font-size: 10.5px; margin-left: 4px; } .rbar .rl b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.rbar .sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.rbar .tr { height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden; } .rbar .tr div { height: 100%; border-radius: 3px; }
+.rresult { margin: 8px 0; padding: 9px 10px; border-radius: 10px; background: var(--chip); font-size: 12px; line-height: 1.4; } .rresult a { color: var(--accent); }
+.rctl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+@media (max-width: 980px) {
+  #left { display: flex; top: 84px; bottom: auto; left: 14px; width: min(310px, calc(100vw - 28px)); max-height: calc(100vh - 84px - 190px); }
+  #card-view, #card-layers { display: none; }
+}
+@media (max-width: 700px) {
+  #left { right: 14px; width: auto; max-height: 46vh; }
+  #right { top: 140px; max-height: 96px; }
+  body:has(#ride-details[open]) #right { display: none; }
+}
+#left.riding #card-view, #left.riding #card-layers { display: none; }
+@media (max-width: 700px) {   /* phone: while riding keep only the current step, the race bars and the buttons, so the map stays visible */
+  #left.riding .rsteps li:not(.now), #left.riding .rfine, #left.riding .rhead { display: none; }
+  #left.riding .rsteps { margin-bottom: 8px; }
+  body:has(#left.riding) .slidewrap, body:has(#left.riding) .ctl { display: none; }
+}
