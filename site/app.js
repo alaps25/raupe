@@ -121,7 +121,8 @@ let look = 1, lookKey = -1, P_ = {};
 function palAt(f) { const o = {}; for (const [k, [n, d]] of Object.entries(PAL)) o[k] = [Math.round(lerp(n[0], d[0], f)), Math.round(lerp(n[1], d[1], f)), Math.round(lerp(n[2], d[2], f))]; return o; }
 const daylight = (tsec) => {
   const mode = $('#theme').value; if (mode === 'day') return 1; if (mode === 'night') return 0;
-  return smooth(-7, 3, sunElevation(dateObj, ((tsec % 86400) + 86400) % 86400));
+  // only two looks, no in-between palettes: day while the sun is above the horizon (same -0.833 deg as the sunrise / sunset times shown), night otherwise
+  return sunElevation(dateObj, ((tsec % 86400) + 86400) % 86400) > -0.833 ? 1 : 0;
 };
 
 /* ------------------------------------------------------------------ simulation engine */
