@@ -332,6 +332,7 @@ const tip = $('#tooltip');
 const PURP = { commute_out: 'Commute to work', commute_back: 'Commute home', school_out: 'To school / uni', school_back: 'Home from school / uni', errand_out: 'Errand run', errand_back: 'Errand, heading home', leisure_out: 'Out for leisure', leisure_back: 'Leisure, heading home', business: 'Business trip' };
 function onHover(info) {
   const id = info.layer && info.layer.id;
+  if (S.ride && S.ride.pick) { tip.hidden = true; if (S.hover != null) { S.hover = null; layersDirty = true; showZone(S.selected); } return; }
   if (id && id.startsWith('pods-') && info.index >= 0) {
     const pod = (id === 'pods-s' ? refS : id === 'pods-c' ? refC : refW)[info.index]; if (!pod) return;
     const i = pod.i, zo = zones[T.zo[i]], zd = zones[T.zd[i]];
@@ -677,8 +678,14 @@ const RIDE = (() => {
     }
   }
   const CAR_C = [255, 64, 129];
+  function setupPins() {                                        // A / B stay visible on the map as soon as they are set, before a ride starts
+    const pts = [R.A && { p: [R.A.lon, R.A.lat], t: 'A', c: [90, 222, 170] }, R.B && { p: [R.B.lon, R.B.lat], t: 'B', c: [255, 120, 90] }].filter(Boolean);
+    if (!pts.length) return [];
+    return [new ScatterplotLayer({ id: 'pin-dots', data: pts, getPosition: d => d.p, getRadius: 13, radiusUnits: 'pixels', getFillColor: d => d.c, stroked: true, getLineColor: [255, 255, 255, 255], lineWidthUnits: 'pixels', getLineWidth: 2, parameters: { depthTest: false } }),
+      new TextLayer({ id: 'pin-text', data: pts, getPosition: d => d.p, getText: d => d.t, getColor: [10, 12, 20, 255], getSize: 14, fontFamily, fontWeight: 750, getTextAnchor: 'middle', getAlignmentBaseline: 'center', fontSettings: { sdf: true, buffer: 8 }, characterSet: 'auto', parameters: { depthTest: false } })];
+  }
   function layers() {
-    if (!R.active || !R.model || !R.st) return { lo: [], hi: [] };
+    if (!R.active || !R.model || !R.st) return { lo: [], hi: setupPins() };
     const m = R.model, st = R.st, key = Math.round(lookF * 30), out = [], lo = out, pulse = 1 + 0.18 * Math.sin(performance.now() / 260);
     const podPath = (p) => [[p.lon, p.lat], [p.lon - p.dx * POD_LEN * 1.6 / M_LON, p.lat - p.dy * POD_LEN * 1.6 / M_LAT]];
     out.push(new PathLayer({ id: 'ride-casing', data: m.segs, getPath: d => d.path, getColor: [8, 10, 18, 110], getWidth: 8, widthUnits: 'meters', widthMinPixels: 5, capRounded: true, jointRounded: true, parameters: { depthTest: false } }));
@@ -724,7 +731,7 @@ const RIDE = (() => {
     el('ride-pick-a').classList.toggle('on', R.pick === 'A'); el('ride-pick-b').classList.toggle('on', R.pick === 'B');
     el('ride-pick-a').textContent = R.pick === 'A' ? 'Click the map…' : 'Map'; el('ride-pick-b').textContent = R.pick === 'B' ? 'Click the map…' : 'Map';
     el('ride-a').textContent = R.A ? R.A.label : ''; el('ride-b').textContent = R.B ? R.B.label : '';
-    el('ride-start').disabled = !(R.A && R.B); el('ride-msg').textContent = R.msg; el('ride-msg').hidden = !R.msg;
+    el('ride-start').disabled = !(R.A && R.B); const note = R.msg || (R.pick ? `Click anywhere on the map to place ${R.pick}.` : ''); el('ride-msg').textContent = note; el('ride-msg').hidden = !note; el('ride-msg').classList.toggle('hint', !R.msg);
     el('ride-follow').classList.toggle('on', R.follow); el('ride-follow').textContent = R.follow ? 'Following' : 'Follow';
   }
   function hud() {
@@ -746,8 +753,8 @@ const RIDE = (() => {
   }
   el('ride-preset').innerHTML = '<option value="">Try a trip…</option>' + PRESETS.map((p, i) => `<option value="${i}">${p[0]}</option>`).join('') + '<option value="random">Surprise me</option>';
   el('ride-preset').onchange = (e) => { if (e.target.value !== '') applyPreset(e.target.value); e.target.value = ''; };
-  el('ride-pick-a').onclick = () => { R.pick = R.pick === 'A' ? null : 'A'; R.msg = ''; sync(); };
-  el('ride-pick-b').onclick = () => { R.pick = R.pick === 'B' ? null : 'B'; R.msg = ''; sync(); };
+  const startPick = (w) => { R.pick = R.pick === w ? null : w; R.msg = ''; if (R.pick) { S.selected = null; S.hover = null; sel.value = ''; showZone(null); layersDirty = true; } sync(); };   // picking replaces any neighbourhood selection
+  el('ride-pick-a').onclick = () => startPick('A'); el('ride-pick-b').onclick = () => startPick('B');
   el('ride-start').onclick = start; el('ride-exit').onclick = exit; el('ride-replay').onclick = replay; el('ride-overview').onclick = overview;
   el('ride-follow').onclick = () => { R.follow = !R.follow; if (R.follow) R.camAt = 0; sync(); };
   sync();

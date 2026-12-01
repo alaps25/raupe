@@ -228,3 +228,4 @@ body.riding #right { display: none; }
 .rnote summary::-webkit-details-marker { display: none; } .rnote p { margin-top: 5px; line-height: 1.4; }
 #left.riding .rsteps li:not(.now) span { display: none; }
 #left.riding .rsteps { gap: 4px; }
+.rmsg.hint { color: var(--accent); }
