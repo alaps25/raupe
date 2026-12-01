@@ -56,9 +56,10 @@
         <p class="muted rintro">Follow one module from A to B through the city and race it against a car today.</p>
         <select id="ride-preset" aria-label="Try a ready-made trip"></select>
         <div class="rpts">
-          <div><span class="muted">A</span><b id="ride-a"></b><button class="pill" id="ride-pick-a">Pick A on map</button></div>
-          <div><span class="muted">B</span><b id="ride-b"></b><button class="pill" id="ride-pick-b">Pick B on map</button></div>
+          <div class="rpt"><span class="muted">A</span><input id="ride-in-a" type="search" placeholder="Start: address or place" autocomplete="off" aria-label="Start address or place in Berlin"><button class="pill" id="ride-pick-a" title="Click a spot on the map">Map</button><small id="ride-a" class="muted"></small></div>
+          <div class="rpt"><span class="muted">B</span><input id="ride-in-b" type="search" placeholder="Destination: address or place" autocomplete="off" aria-label="Destination address or place in Berlin"><button class="pill" id="ride-pick-b" title="Click a spot on the map">Map</button><small id="ride-b" class="muted"></small></div>
         </div>
+        <p class="muted rfine" style="margin:-2px 0 9px">Type an address and press Enter. Address search sends what you type to OpenStreetMap's Nominatim service; nothing else leaves your browser. Or use the map or a ready-made trip.</p>
         <button class="rbtn" id="ride-start" disabled>Start ride</button>
         <p id="ride-msg" class="rmsg" hidden></p>
         <p class="muted rfine">The ride leaves at the time on the clock below. Change the time first to try rush hour or night.</p>

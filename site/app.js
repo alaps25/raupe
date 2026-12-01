@@ -614,10 +614,10 @@ const RIDE = (() => {
     const b = vp.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 90 });
     fly(b.longitude, b.latitude, Math.min(b.zoom, maxZoom), 0, 0);
   }
-  function setPoint(which, lon, lat) {
-    const q = nearestNode(lon, lat, 700);
+  function setPoint(which, lon, lat, label, maxM = 700) {
+    const q = nearestNode(lon, lat, maxM);
     if (!q) { R.msg = 'That spot is outside Berlin\'s street network. Pick somewhere inside the city.'; sync(); return false; }
-    R[which] = { n: q.n, lon: nLon[q.n], lat: nLat[q.n] }; R.pick = null; R.msg = '';
+    R[which] = { n: q.n, lon: nLon[q.n], lat: nLat[q.n], label: (label || `Map pick · ${nLat[q.n].toFixed(3)}, ${nLon[q.n].toFixed(3)}`) + (label && q.d > 300 ? ` (nearest street ${Math.round(q.d / 10) * 10} m away)` : '') }; R.pick = null; R.msg = '';
     if (R.A && R.B) fitPoints([[R.A.lon, R.A.lat], [R.B.lon, R.B.lat]], 14);
     sync(); layersDirty = true; return true;
   }
@@ -634,7 +634,8 @@ const RIDE = (() => {
       for (let k = 0; k < 40; k++) { const i = Math.floor(Math.random() * zCent.length), j = Math.floor(Math.random() * zCent.length); a = zCent[i]; b = zCent[j]; if (mdist(a[0], a[1], b[0], b[1]) > 6000) break; }
     } else { const p = PRESETS[+v]; if (!p) return; a = p[1]; b = p[2]; }
     const qa = nearestNode(a[0], a[1], 900), qb = nearestNode(b[0], b[1], 900); if (!qa || !qb) return;
-    R.A = { n: qa.n, lon: nLon[qa.n], lat: nLat[qa.n] }; R.B = { n: qb.n, lon: nLon[qb.n], lat: nLat[qb.n] }; R.pick = null; R.msg = '';
+    const nm = v === 'random' ? ['Random start', 'Random destination'] : PRESETS[+v][0].replace(/\s*\(.*\)/, '').split(' → ');
+    R.A = { n: qa.n, lon: nLon[qa.n], lat: nLat[qa.n], label: nm[0] }; R.B = { n: qb.n, lon: nLon[qb.n], lat: nLat[qb.n], label: nm[1] }; R.pick = null; R.msg = ''; el('ride-in-a').value = ''; el('ride-in-b').value = '';
     fitPoints([[R.A.lon, R.A.lat], [R.B.lon, R.B.lat]], 14); sync(); layersDirty = true;
   }
   function start() {
@@ -698,13 +699,27 @@ const RIDE = (() => {
   }
 
   /* ---- panel ---- */
-  const fmtPt = (p) => p ? `${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}` : 'not set';
+  /* address search: OpenStreetMap Nominatim (open, no key). Only runs when the visitor presses Enter, at most one request per second. */
+  let lastGeo = 0;
+  async function geocode(which, text) {
+    const q = text.trim(); if (!q) return;
+    R.msg = 'Searching…'; sync();
+    const wait = lastGeo + 1100 - Date.now(); if (wait > 0) await new Promise(r => setTimeout(r, wait)); lastGeo = Date.now();
+    try {
+      const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=en&countrycodes=de&bounded=1&viewbox=13.08,52.68,13.76,52.33&q=' + encodeURIComponent(/berlin/i.test(q) ? q : q + ', Berlin');
+      const r = await fetch(url, { headers: { Accept: 'application/json' } }); if (!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      if (!j.length) { R.msg = `Could not find "${q}" in Berlin. Try adding a street number or a landmark.`; sync(); return; }
+      const label = j[0].display_name.split(',').map(p => p.trim()).filter(p => !/^\d+[a-z]?$/i.test(p)).slice(0, 2).join(', ');
+      if (!setPoint(which, +j[0].lon, +j[0].lat, label, 1500)) { R.msg = `"${label}" is not near a street in Berlin's network. Try another spot.`; sync(); }
+    } catch (err) { R.msg = 'Address search is not available right now. Use the map or a ready-made trip instead.'; sync(); }
+  }
+  for (const w of ['A', 'B']) el('ride-in-' + w.toLowerCase()).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); geocode(w, e.target.value); } });
   function sync() {
     el('ride-setup').hidden = R.active; el('ride-live').hidden = !R.active; el('left').classList.toggle('riding', R.active); if (R.active) el('ride-details').open = true;
     el('ride-pick-a').classList.toggle('on', R.pick === 'A'); el('ride-pick-b').classList.toggle('on', R.pick === 'B');
-    el('ride-pick-a').textContent = R.pick === 'A' ? 'Click the map…' : R.A ? 'Move A' : 'Pick A on map';
-    el('ride-pick-b').textContent = R.pick === 'B' ? 'Click the map…' : R.B ? 'Move B' : 'Pick B on map';
-    el('ride-a').textContent = fmtPt(R.A); el('ride-b').textContent = fmtPt(R.B);
+    el('ride-pick-a').textContent = R.pick === 'A' ? 'Click the map…' : 'Map'; el('ride-pick-b').textContent = R.pick === 'B' ? 'Click the map…' : 'Map';
+    el('ride-a').textContent = R.A ? R.A.label : ''; el('ride-b').textContent = R.B ? R.B.label : '';
     el('ride-start').disabled = !(R.A && R.B); el('ride-msg').textContent = R.msg; el('ride-msg').hidden = !R.msg;
     el('ride-follow').classList.toggle('on', R.follow); el('ride-follow').textContent = R.follow ? 'Following' : 'Follow';
   }
